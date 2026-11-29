@@ -79,6 +79,11 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
               <uses-permission android:name="android.permission.WAKE_LOCK"/>
+              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
               <application android:name="com.htmlapp.template.App" android:label="TemplateApp" android:icon="@drawable/icon"
                   android:usesCleartextTraffic="true"
                   android:allowBackup="false"
@@ -114,6 +119,7 @@ jobs:
                       android:foregroundServiceType="specialUse">
                       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="html-app-background"/>
                   </service>
+                  <receiver android:name="com.htmlapp.template.Pengingat" android:exported="false"/>
                   <service android:name="com.htmlapp.template.PushService" android:exported="false">
                       <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
                   </service>
@@ -156,6 +162,16 @@ jobs:
                   } catch (java.io.FileNotFoundException e) {
                       // push tidak diaktifkan saat APK dibuat
                   } catch (Exception e) { android.util.Log.e("push", "init gagal", e); }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/htmlapp/template/Pengingat.java <<'EOF'
+          package com.htmlapp.template;
+
+          public class Pengingat extends android.content.BroadcastReceiver {
+              @Override public void onReceive(android.content.Context c, android.content.Intent i) {
+                  App.tampil(c, i.getStringExtra("j"), i.getStringExtra("i"));
               }
           }
           EOF
@@ -277,6 +293,8 @@ jobs:
                       getWindow().setStatusBarColor(bar);
                   }
                   web = new WebView(this);
+                  if (cfg.optInt("awake") == 1) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  if (cfg.optInt("audio") == 1) web.getSettings().setMediaPlaybackRequiresUserGesture(false);
                   if (android.os.Build.VERSION.SDK_INT >= 28) {
                       android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
                       lp.layoutInDisplayCutoutMode = 1;
@@ -334,6 +352,15 @@ jobs:
                               catch (Exception e) { Toast.makeText(MainActivity.this, "Tidak bisa membagikan", Toast.LENGTH_SHORT).show(); }
                           });
                       }
+                      @JavascriptInterface public boolean ingatkan(int detik, String judul, String isi) {
+                          if (detik < 1 || (android.os.Build.VERSION.SDK_INT >= 33 && !ok("android.permission.POST_NOTIFICATIONS"))) return false;
+                          Intent i = new Intent(MainActivity.this, Pengingat.class).putExtra("j", judul).putExtra("i", isi);
+                          android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(MainActivity.this,
+                              (int) System.currentTimeMillis(), i, android.app.PendingIntent.FLAG_IMMUTABLE);
+                          getSystemService(android.app.AlarmManager.class).setAndAllowWhileIdle(
+                              android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + detik * 1000L, pi);
+                          return true;
+                      }
                       @JavascriptInterface public void offline() { runOnUiThread(() -> MainActivity.this.tampilOffline()); }
                       @JavascriptInterface public String deviceId() {
                           try {
@@ -372,6 +399,7 @@ jobs:
                                       i.putExtras(tab);
                                   }
                                   String pk = cfg.optString("browser", "");
+                                  if (sc.startsWith("http")) Toast.makeText(MainActivity.this, "Dibuka lewat browser", Toast.LENGTH_SHORT).show();
                                   if (!sc.startsWith("http") || pk.isEmpty()) startActivity(i);
                                   else if ("ask".equals(pk)) startActivity(Intent.createChooser(i, null));
                                   else {
@@ -599,6 +627,7 @@ jobs:
 
           echo 1 > app/src/main/assets/bg.txt
           echo 1 > app/src/main/assets/brw.txt
+          echo 1 > app/src/main/assets/izin.txt
 
           cat > app/src/main/assets/hka.js <<'EOF'
           (function () {
@@ -610,6 +639,12 @@ jobs:
               catch (e) { return Promise.reject(e); }
             };
             navigator.canShare = function (d) { return !!d && !(d.files && d.files.length); };
+            HKA.buka = function (u) { location.href = new URL(u, location.href).href; };
+            var buka = window.open;
+            window.open = function (u) {
+              if (u && /^(https?|mailto|tel):/i.test(new URL(u, location.href).href)) { HKA.buka(u); return null; }
+              return buka.apply(window, arguments);
+            };
           })();
           EOF
 
