@@ -84,6 +84,12 @@ jobs:
               <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW"/>
+                      <data android:scheme="https"/>
+                  </intent>
+              </queries>
               <application android:name="com.htmlapp.template.App" android:label="TemplateApp" android:icon="@drawable/icon"
                   android:usesCleartextTraffic="true"
                   android:allowBackup="false"
@@ -135,6 +141,43 @@ jobs:
           import com.google.firebase.messaging.FirebaseMessaging;
 
           public class App extends android.app.Application {
+              static android.content.Context ctx;
+              static final Object LK = new Object();
+              static java.io.File logf() { return new java.io.File(ctx.getFilesDir(), "hka.log"); }
+              static void log(String lv, String src, String msg) {
+                  if (msg == null) msg = "null";
+                  if (msg.length() > 2000) msg = msg.substring(0, 2000);
+                  String l = lv + "/" + src + ": " + msg;
+                  android.util.Log.println("E".equals(lv) ? 6 : "W".equals(lv) ? 5 : 4, "HKA", l);
+                  if (ctx == null) return;
+                  synchronized (LK) {
+                      try {
+                          java.io.File f = logf();
+                          if (f.length() > 524288) f.renameTo(new java.io.File(ctx.getFilesDir(), "hka.log.1"));
+                          String t = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date());
+                          try (java.io.FileOutputStream o = new java.io.FileOutputStream(f, true)) { o.write((t + " " + l + "\n").getBytes("UTF-8")); }
+                      } catch (Exception e) { android.util.Log.w("HKA", e); }
+                  }
+              }
+              static void log(String lv, String src, Throwable t) { log(lv, src, android.util.Log.getStackTraceString(t)); }
+              static String baca() {
+                  synchronized (LK) {
+                      StringBuilder s = new StringBuilder();
+                      for (String n : new String[]{"hka.log.1", "hka.log"}) {
+                          try {
+                              java.io.File f = new java.io.File(ctx.getFilesDir(), n);
+                              if (!f.exists()) continue;
+                              byte[] b = new byte[(int) f.length()];
+                              try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f))) { in.readFully(b); }
+                              s.append(new String(b, "UTF-8"));
+                          } catch (Exception e) { android.util.Log.w("HKA", e); }
+                      }
+                      return s.toString();
+                  }
+              }
+              static void hapus() {
+                  synchronized (LK) { logf().delete(); new java.io.File(ctx.getFilesDir(), "hka.log.1").delete(); }
+              }
               static void tampil(android.content.Context c, String judul, String isi) {
                   android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
                   android.app.Notification.Builder b;
@@ -151,6 +194,9 @@ jobs:
 
               @Override public void onCreate() {
                   super.onCreate();
+                  ctx = getApplicationContext();
+                  final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+                  Thread.setDefaultUncaughtExceptionHandler((t, e) -> { log("E", "crash", e); if (prev != null) prev.uncaughtException(t, e); });
                   try (java.io.InputStream in = getAssets().open("firebase.json")) {
                       byte[] b = new byte[in.available()];
                       new java.io.DataInputStream(in).readFully(b);
@@ -161,7 +207,7 @@ jobs:
                       FirebaseMessaging.getInstance().subscribeToTopic("semua");
                   } catch (java.io.FileNotFoundException e) {
                       // push tidak diaktifkan saat APK dibuat
-                  } catch (Exception e) { android.util.Log.e("push", "init gagal", e); }
+                  } catch (Exception e) { App.log("E", "push", e); }
               }
           }
           EOF
@@ -282,9 +328,10 @@ jobs:
 
               @Override protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  try { cfg = new org.json.JSONObject(aset("hka.cfg")); } catch (Exception e) { android.util.Log.w("app", e); }
+                  try { cfg = new org.json.JSONObject(aset("hka.cfg")); } catch (Exception e) { App.log("W", "app", e); }
+                  App.log("I", "app", "mulai " + cfg.optString("hka") + " v" + cfg.optString("v") + " nama=" + cfg.optString("n") + " sdk=" + android.os.Build.VERSION.SDK_INT + " " + android.os.Build.MODEL);
                   int bar = android.graphics.Color.BLACK;
-                  try { bar = android.graphics.Color.parseColor(cfg.optString("bar", "#000000")); } catch (Exception e) { android.util.Log.w("app", e); }
+                  try { bar = android.graphics.Color.parseColor(cfg.optString("bar", "#000000")); } catch (Exception e) { App.log("W", "app", e); }
                   full = cfg.optInt("full", 1) == 1;
                   String ori = cfg.optString("orient", "auto");
                   setRequestedOrientation("portrait".equals(ori) ? 1 : "landscape".equals(ori) ? 0 : -1);
@@ -362,6 +409,21 @@ jobs:
                           return true;
                       }
                       @JavascriptInterface public void offline() { runOnUiThread(() -> MainActivity.this.tampilOffline()); }
+                      @JavascriptInterface public void log(String lv, String src, String msg) {
+                          App.log("E".equals(lv) || "W".equals(lv) ? lv : "I", "js." + (src == null ? "" : src), msg);
+                      }
+                      @JavascriptInterface public String logBaca() { return App.baca(); }
+                      @JavascriptInterface public void logHapus() { App.hapus(); }
+                      @JavascriptInterface public boolean konsol() { return true; }
+                      @JavascriptInterface public void logBagikan() {
+                          runOnUiThread(() -> {
+                              Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain");
+                              i.putExtra(Intent.EXTRA_SUBJECT, "hka.log");
+                              String t = App.baca(); i.putExtra(Intent.EXTRA_TEXT, t.length() > 100000 ? t.substring(t.length() - 100000) : t);
+                              try { MainActivity.this.startActivity(Intent.createChooser(i, null)); }
+                              catch (Exception e) { App.log("W", "app", e); }
+                          });
+                      }
                       @JavascriptInterface public String deviceId() {
                           try {
                               String a = android.provider.Settings.Secure.getString(MainActivity.this.getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
@@ -379,7 +441,18 @@ jobs:
                       }
                   }, "HKA");
                   web.setWebViewClient(new WebViewClient() {
+                      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                          App.log("E", "net", (r.isForMainFrame() ? "halaman " : "sumber ") + r.getMethod() + " " + r.getUrl().buildUpon().clearQuery().build() + " gagal: " + e.getErrorCode() + " " + e.getDescription());
+                      }
+                      @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse res) {
+                          App.log("W", "server", r.getMethod() + " " + r.getUrl().buildUpon().clearQuery().build() + " -> " + res.getStatusCode() + " " + res.getReasonPhrase());
+                      }
+                      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                          App.log("E", "webview", "render process mati, crash=" + d.didCrash());
+                          return false;
+                      }
                       @Override public void onPageFinished(WebView v, String url) {
+                          App.log("I", "webview", "selesai " + (url == null ? "" : url.split("\\?")[0]));
                           if (splashV != null) { splashV.setVisibility(8); splashV = null; }
                           if (swipe != null) swipe.setRefreshing(false);
                           if (url != null && url.startsWith("file:///android_asset/")) suntik();
@@ -402,6 +475,20 @@ jobs:
                                   if (sc.startsWith("http")) Toast.makeText(MainActivity.this, "Dibuka lewat browser", Toast.LENGTH_SHORT).show();
                                   if (!sc.startsWith("http") || pk.isEmpty()) startActivity(i);
                                   else if ("ask".equals(pk)) startActivity(Intent.createChooser(i, null));
+                                  else if (pk.contains(",")) {
+                                      java.util.List<Intent> ada = new java.util.ArrayList<>();
+                                      for (String p : pk.split(",")) {
+                                          Intent x = new Intent(i).setPackage(p);
+                                          if (getPackageManager().resolveActivity(x, 0) != null) ada.add(x);
+                                      }
+                                      if (ada.isEmpty()) startActivity(i);
+                                      else if (ada.size() == 1) startActivity(ada.get(0));
+                                      else {
+                                          Intent pilih = Intent.createChooser(ada.remove(0), "Buka dengan");
+                                          pilih.putExtra(Intent.EXTRA_INITIAL_INTENTS, ada.toArray(new Intent[0]));
+                                          startActivity(pilih);
+                                      }
+                                  }
                                   else {
                                       try { startActivity(new Intent(i).setPackage(pk)); }
                                       catch (Exception e2) { startActivity(i); }
@@ -413,6 +500,12 @@ jobs:
                       }
                   });
                   web.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onConsoleMessage(ConsoleMessage m) {
+                          ConsoleMessage.MessageLevel lv = m.messageLevel();
+                          String src = m.sourceId() == null ? "" : m.sourceId().substring(m.sourceId().lastIndexOf('/') + 1);
+                          App.log(lv == ConsoleMessage.MessageLevel.ERROR ? "E" : lv == ConsoleMessage.MessageLevel.WARNING ? "W" : "I", "console", m.message() + " (" + src + ":" + m.lineNumber() + ")");
+                          return true;
+                      }
                       @Override public void onPermissionRequest(PermissionRequest r) {
                           if (!"file".equals(r.getOrigin().getScheme()) || media != null) { r.deny(); return; }
                           java.util.List<String> need = new java.util.ArrayList<>();
@@ -444,7 +537,7 @@ jobs:
                       Intent sv = new Intent(this, BgService.class);
                       try {
                           if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(sv); else startService(sv);
-                      } catch (Exception e) { android.util.Log.w("app", e); }
+                      } catch (Exception e) { App.log("W", "app", e); }
                   }
                   if (android.os.Build.VERSION.SDK_INT >= 33 && (com.google.firebase.FirebaseApp.getApps(this).size() > 0 || cfg.optInt("bg") == 1) && !ok("android.permission.POST_NOTIFICATIONS"))
                       requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
@@ -453,6 +546,9 @@ jobs:
                   if (state == null || web.restoreState(state) == null) mulai();
               }
 
+              @Override protected void onPause() { App.log("I", "app", "pause"); super.onPause(); }
+              @Override protected void onResume() { super.onResume(); App.log("I", "app", "resume"); }
+              @Override protected void onDestroy() { App.log("I", "app", "destroy"); super.onDestroy(); }
               private boolean ok(String p) { return checkSelfPermission(p) == 0; }
 
               private String aset(String n) throws java.io.IOException {
@@ -469,7 +565,7 @@ jobs:
                   try {
                       if (hkaJs == null) hkaJs = aset("hka.js");
                       web.evaluateJavascript(hkaJs, null);
-                  } catch (Exception e) { android.util.Log.w("app", e); }
+                  } catch (Exception e) { App.log("W", "app", e); }
               }
 
               private boolean konek() {
@@ -498,7 +594,7 @@ jobs:
                       String[] all = getPackageManager().getPackageInfo(getPackageName(), 4096).requestedPermissions;
                       for (String p : all) if (!ok(p)) need.add(p);
                       if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), 4);
-                  } catch (Exception e) { android.util.Log.w("app", e); }
+                  } catch (Exception e) { App.log("W", "app", e); }
               }
 
               @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
@@ -574,7 +670,7 @@ jobs:
                               String nama = u.getLastPathSegment();
                               try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
                                   if (c != null && c.moveToFirst()) nama = c.getString(0);
-                              } catch (Exception e) { android.util.Log.w("app", e); }
+                              } catch (Exception e) { App.log("W", "app", e); }
                               String tipe = getContentResolver().getType(u);
                               if (tipe == null) tipe = "application/octet-stream";
                               org.json.JSONObject f = new org.json.JSONObject();
@@ -587,7 +683,7 @@ jobs:
                       o.put("file", fs);
                       o.put("dilewati", lewat);
                       terima = o.toString();
-                  } catch (Exception e) { android.util.Log.w("app", e); }
+                  } catch (Exception e) { App.log("W", "app", e); }
               }
 
               private void kirimLink() {
@@ -628,6 +724,8 @@ jobs:
           echo 1 > app/src/main/assets/bg.txt
           echo 1 > app/src/main/assets/brw.txt
           echo 1 > app/src/main/assets/izin.txt
+          echo 1 > app/src/main/assets/multi.txt
+          echo 1 > app/src/main/assets/log.txt
 
           cat > app/src/main/assets/hka.js <<'EOF'
           (function () {

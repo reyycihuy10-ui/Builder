@@ -16,6 +16,34 @@ jobs:
           import CoreLocation
           import UserNotifications
           import CryptoKit
+          import AVFoundation
+
+          let logURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("hka.log")
+          let logQ = DispatchQueue(label: "hka.log")
+          func hlog(_ lv: String, _ src: String, _ msg: String) {
+              let line = "\(ISO8601DateFormatter().string(from: Date())) \(lv)/\(src): \(String(msg.prefix(2000)))\n"
+              NSLog("HKA %@", line)
+              logQ.sync {
+                  let fm = FileManager.default
+                  if let a = try? fm.attributesOfItem(atPath: logURL.path), (a[.size] as? Int ?? 0) > 524288 {
+                      let old = logURL.appendingPathExtension("1")
+                      try? fm.removeItem(at: old)
+                      try? fm.moveItem(at: logURL, to: old)
+                  }
+                  if !fm.fileExists(atPath: logURL.path) { fm.createFile(atPath: logURL.path, contents: nil) }
+                  if let h = try? FileHandle(forWritingTo: logURL), let d = line.data(using: .utf8) {
+                      h.seekToEndOfFile()
+                      h.write(d)
+                      h.closeFile()
+                  }
+              }
+          }
+          func logRead() -> String {
+              logQ.sync {
+                  let old = (try? String(contentsOf: logURL.appendingPathExtension("1"), encoding: .utf8)) ?? ""
+                  return old + ((try? String(contentsOf: logURL, encoding: .utf8)) ?? "")
+              }
+          }
 
           let cfg: [String: Any] = {
               guard let u = Bundle.main.url(forResource: "hka", withExtension: "cfg"), let d = try? Data(contentsOf: u),
@@ -39,6 +67,9 @@ jobs:
                   let color = UIColor(red: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
                   view.backgroundColor = color
                   UNUserNotificationCenter.current().delegate = self
+                  hlog("I", "app", "mulai \(cfg["hka"] as? String ?? "") v\(cfg["v"] as? String ?? "") nama=\(cfg["n"] as? String ?? "") ios=\(UIDevice.current.systemVersion) \(UIDevice.current.model)")
+                  if on("awake") { UIApplication.shared.isIdleTimerDisabled = true }
+                  if on("audio") { try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true) }
                   let c = WKWebViewConfiguration()
                   c.allowsInlineMediaPlayback = true
                   c.mediaTypesRequiringUserActionForPlayback = []
@@ -48,7 +79,10 @@ jobs:
                   (function(){var p=function(a){webkit.messageHandlers.hka.postMessage(a)};
                   window.HKA={notif:function(j,i){p(['notif',String(j),String(i)]);return true},
                   bagikan:function(j,t,u){p(['share',String(j||''),String(t||''),String(u||'')])},
-                  offline:function(){p(['offline'])},retry:function(){p(['retry'])},deviceId:function(){return '\(id)'}};
+                  offline:function(){p(['offline'])},retry:function(){p(['retry'])},deviceId:function(){return '\(id)'},
+                  log:function(l,s,m){p(['log',String(l),String(s),String(m)])},konsol:function(){return false},
+                  logBaca:function(){return new Promise(function(r){HKA._r=r;p(['logread'])})},
+                  logHapus:function(){p(['logclear'])},logBagikan:function(){p(['logshare'])}};
                   if(\(on("share"))){navigator.share=function(d){d=d||{};HKA.bagikan(d.title,d.text,d.url);return Promise.resolve()};
                   navigator.canShare=function(d){return !!d&&!(d.files&&d.files.length)}}
                   if(\(on("vib")))navigator.vibrate=function(){p(['vib']);return true};})();
@@ -93,7 +127,18 @@ jobs:
               override var prefersStatusBarHidden: Bool { on("full") }
               override var prefersHomeIndicatorAutoHidden: Bool { on("full") }
 
+              func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { hlog("E", "net", "gagal " + (w.url?.absoluteString.components(separatedBy: "?")[0] ?? "") + ": " + e.localizedDescription) }
+              func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { hlog("E", "net", "gagal muat: " + e.localizedDescription) }
+              func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+                  hlog("E", "webview", "proses web mati, muat ulang")
+                  w.reload()
+              }
+              func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+                  if let h = r.response as? HTTPURLResponse, h.statusCode >= 400 { hlog("W", "server", "\(h.statusCode) " + (h.url?.absoluteString.components(separatedBy: "?")[0] ?? "")) }
+                  decisionHandler(.allow)
+              }
               func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+                  hlog("I", "webview", "selesai " + (w.url?.absoluteString.components(separatedBy: "?")[0] ?? ""))
                   splash?.removeFromSuperview()
                   splash = nil
                   ready = true
@@ -118,6 +163,16 @@ jobs:
               }
               func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
                   guard m.frameInfo.isMainFrame, let a = m.body as? [String], let cmd = a.first else { return }
+                  if cmd == "log" && a.count == 4 { hlog(a[1] == "E" || a[1] == "W" ? a[1] : "I", "js." + a[2], a[3]) }
+                  if cmd == "logread" { web.evaluateJavaScript("HKA._r&&HKA._r(" + json(logRead()) + ")") }
+                  if cmd == "logclear" { logQ.sync { try? FileManager.default.removeItem(at: logURL); try? FileManager.default.removeItem(at: logURL.appendingPathExtension("1")) } }
+                  if cmd == "logshare" {
+                      let t = FileManager.default.temporaryDirectory.appendingPathComponent("hka.log")
+                      try? logRead().write(to: t, atomically: true, encoding: .utf8)
+                      let s = UIActivityViewController(activityItems: [t], applicationActivities: nil)
+                      s.popoverPresentationController?.sourceView = view
+                      present(s, animated: true)
+                  }
                   if cmd == "vib" { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
                   if cmd == "offline" { offline() }
                   if cmd == "retry" { start() }
@@ -142,6 +197,7 @@ jobs:
               func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
                   if let u = a.request.url, ["http", "https", "mailto", "tel"].contains(u.scheme ?? ""),
                      a.targetFrame == nil || a.navigationType == .linkActivated {
+                      hlog("I", "link", "buka luar " + (u.scheme ?? "") + "://" + (u.host ?? ""))
                       UIApplication.shared.open(u)
                       decisionHandler(.cancel)
                   } else { decisionHandler(.allow) }
@@ -170,6 +226,7 @@ jobs:
               @available(iOS 15.0, *)
               func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type t: WKMediaCaptureType, decisionHandler h: @escaping (WKPermissionDecision) -> Void) {
                   let ok = (t == .microphone || on("cam")) && (t == .camera || on("mic"))
+                  hlog(ok ? "I" : "W", "izin", "media \(t.rawValue) " + (ok ? "prompt" : "ditolak"))
                   h(ok ? .prompt : .deny)
               }
               func open(_ u: URL) {
