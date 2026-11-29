@@ -91,6 +91,11 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <div id="osbar" role="group" aria-label="Platform tujuan"></div><input type="hidden" id="os" value="android">
 <section><h2>Aplikasi</h2>
 <label for="html">File HTML atau ZIP (berisi index.html)</label><input id="html" type="file" accept=".html,.htm,.zip,text/html,application/zip"><button type="button" id="xhtml" hidden>✕ Hapus file</button><small id="fsz">Maks 100 MB. Di atas 20 MB: RAM besar dan proses lama, jangan tutup app.</small>
+<details id="tplbox"><summary class="ic i-code">Belum punya file? Pakai template atau tulis kode HTML</summary>
+<label for="tpls">Template</label><select id="tpls"><option value="">Pilih template</option></select>
+<p><button type="button" id="tplgo">Pakai template</button></p>
+<label for="hkode">Atau tempel dan tulis kode HTML</label><textarea id="hkode" rows="8" spellcheck="false" autocapitalize="off" placeholder="&lt;!doctype html&gt;..."></textarea>
+<p><button type="button" id="hkgo">Pakai kode ini</button></p><p id="tst" role="status"></p></details>
 <label for="icon">Ikon (opsional)</label><input id="icon" type="file" accept="image/*"><img id="iprev" alt="Pratinjau ikon" hidden><button type="button" id="xicon" hidden>✕ Hapus ikon</button>
 <label for="name">Nama aplikasi</label><input id="name" maxlength="50" placeholder="Catatanku">
 <label for="pkg">Package ID</label><input id="pkg" value="com.saya.aplikasi" autocapitalize="off">
@@ -112,7 +117,24 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <label class="c"><input type="checkbox" id="shr" checked><span>Bagikan dan terima file<small>HTML memanggil navigator.share() atau HKA.bagikan(judul, teks, url). App muncul di menu Bagikan Android, isinya masuk lewat event appterima</small></span></label>
 <label class="c"><input type="checkbox" id="onl" checked><span>App butuh internet<small>Tampilkan halaman offline dengan tombol Coba lagi. HTML juga bisa memanggil HKA.offline()</small></span></label>
 <label class="c"><input type="checkbox" id="bg" checked><span>Tetap jalan di latar belakang<small>Notifikasi tetap tampil, app tidak dimatikan sistem saat diminimalkan. Aktifkan di APK Mythos Project supaya build besar terus jalan</small></span></label>
-<h2 class="no-ios">Browser untuk link luar</h2><p class="no-ios">Link http(s) dan login Google dibuka di browser pilihan, bukan di dalam app. Daftar urut dari paling disarankan. Angka di pojok = urutan prioritas: yang kamu pilih pertama dicoba lebih dulu. "Bawaan sistem" di paling akhir untuk HP tanpa browser pilihan.</p><p id="old3" role="status"></p><div id="brwgrid"></div><input type="hidden" id="brw" value=""><label for="brwc">Browser lain: package ID, pisahkan koma (opsional)</label><input id="brwc" placeholder="com.android.chrome" autocapitalize="off"></div><details><summary class="ic i-code">Tambah file ke proyek (server.js, css, json) dan edit</summary><label for="eadd">Tambah file code (.js, .css, .env, .json, dll)</label><input id="eadd" type="file" multiple><label for="efile">File</label><select id="efile"></select><p><button type="button" id="eopen">Buka</button> <button type="button" id="esave">Simpan</button></p><ul id="flist" aria-label="File proyek"></ul><label for="etext">Isi file</label><textarea id="etext" spellcheck="false" autocapitalize="off"></textarea><p id="est" role="status">Belum ada file.</p></details>
+<h2 class="no-ios">Browser untuk link luar</h2><p class="no-ios">Link http(s) dan login Google dibuka di browser pilihan, bukan di dalam app. Daftar urut dari paling disarankan. Angka di pojok = urutan prioritas: yang kamu pilih pertama dicoba lebih dulu. "Bawaan sistem" di paling akhir untuk HP tanpa browser pilihan.</p><p id="old3" role="status"></p><div id="brwgrid"></div><input type="hidden" id="brw" value=""><label for="brwc">Browser lain: package ID, pisahkan koma (opsional)</label><input id="brwc" placeholder="com.android.chrome" autocapitalize="off"></div><details id="ftbox"><summary class="ic i-set">Fitur tambahan (Android dan iOS)</summary>
+<h3>Warna aksen</h3><small>Dipakai untuk sorotan teks, kontrol form, menu teks, dan banner update.</small>
+<label for="acm">Warna</label><select id="acm"><option value="auto" selected>Otomatis dari warna dominan ikon</option><option value="custom">Pilih sendiri</option><option value="off">Mati</option></select>
+<input id="acc" type="color" value="#3b5bdb" aria-label="Warna aksen pilihan sendiri" hidden><p id="accinfo" role="status"></p>
+<label class="c"><input type="checkbox" id="accbar"><span>Samakan warna status bar dan splash dengan warna aksen<small>Menimpa kolom Warna status bar</small></span></label>
+<h3>Menu teks terpilih</h3><small>Muncul saat teks dipilih. Aksi: salin, bagikan, cari, url:https://situs/?q={teks}, atau event:nama (diterima halamanmu lewat event hka:teks atau fungsi window.onHKATeks). Tidak berguna jika "Nonaktifkan pilih teks" aktif.</small>
+<label class="c"><input type="checkbox" id="smn"><span>Aktifkan menu teks terpilih</span></label>
+<label for="smp">Contoh isi</label><select id="smp"><option value="ai">Chatbot AI</option><option value="um">Umum</option></select><p><button type="button" id="smgo">Isi dengan contoh</button></p>
+<label for="smi">Satu item per baris: Nama | aksi (maks 8)</label><textarea id="smi" rows="5" spellcheck="false" autocapitalize="off" placeholder="Tanya AI | event:tanya"></textarea>
+<h3>Cek update otomatis</h3><small>Buat file versi.json di hosting gratis (GitHub Pages). App memeriksanya saat dibuka dan menampilkan banner jika code-nya lebih besar dari code app ini.</small>
+<label for="upu">URL versi.json</label><input id="upu" type="url" placeholder="https://nama.github.io/repo/versi.json" autocapitalize="off">
+<label for="upl">Link unduh cadangan (jika versi.json tanpa url)</label><input id="upl" type="url" placeholder="https://..." autocapitalize="off">
+<p><button type="button" id="upcopy">Buat contoh versi.json</button></p><p id="upst" role="status"></p><textarea id="upex" rows="6" readonly hidden aria-label="Contoh versi.json"></textarea>
+<h3>Offline dan pemindai QR</h3>
+<label class="c"><input type="checkbox" id="ofl"><span>Mode offline<small>Banner Offline dan cadangan untuk fetch GET (butuh Cache API di WebView)</small></span></label>
+<label class="c"><input type="checkbox" id="qrs"><span>Pemindai QR (window.HKA_QR.scan())<small>Butuh izin kamera. Android saja jika WebView punya BarcodeDetector, iOS belum</small></span></label>
+</details>
+<details><summary class="ic i-code">Tambah file ke proyek (server.js, css, json) dan edit</summary><label for="eadd">Tambah file code (.js, .css, .env, .json, dll)</label><input id="eadd" type="file" multiple><label for="efile">File</label><select id="efile"></select><p><button type="button" id="eopen">Buka</button> <button type="button" id="esave">Simpan</button></p><ul id="flist" aria-label="File proyek"></ul><label for="etext">Isi file</label><textarea id="etext" spellcheck="false" autocapitalize="off"></textarea><p id="est" role="status">Belum ada file.</p></details>
 <details><summary class="ic i-code">Server hosting</summary><label for="spre">Preset</label><select id="spre"></select><p><a id="slink" class="dl" target="_blank" rel="noopener noreferrer" hidden></a></p><label for="surl">URL server atau API</label><input id="surl" type="url" placeholder="https://alamat-server-kamu"><label for="sport">Port (opsional)</label><input id="sport" type="number" min="1" max="65535"><label for="spath">Path API (opsional)</label><input id="spath" placeholder="/api/v1"><label for="sws">URL WebSocket (opsional)</label><input id="sws" type="url" placeholder="wss://alamat"><label for="stime">Batas waktu, detik (opsional)</label><input id="stime" type="number" min="1" max="600"><label for="sjson">Konfigurasi tambahan, JSON (opsional)</label><textarea id="sjson" placeholder='{"projectId":"..."}'></textarea><small>Jangan isi password atau kunci rahasia, bisa dibaca dari file app.</small><p><button type="button" id="ssave">Simpan sebagai preset</button></p><small>Alamat tersedia di app sebagai window.APP_SERVER dan konfigurasi sebagai window.APP_CONFIG. Code app kamu yang harus memakainya.</small></details>
 <details><summary class="ic i-set">Lanjutan</summary><label class="c"><input type="checkbox" id="xsel"><span>Nonaktifkan tekan lama dan pilih teks</span></label><label class="c"><input type="checkbox" id="xawake" checked><span>Layar tetap menyala<small>Jika WebView mendukung</small></span></label><label for="fcss">Tambah file CSS</label><input id="fcss" type="file" accept=".css"><label for="xcss">Sisipkan CSS</label><textarea id="xcss"></textarea><label for="fjs">Tambah file JavaScript (dijalankan di app)</label><input id="fjs" type="file" accept=".js"><label for="xjs">Sisipkan JavaScript</label><textarea id="xjs"></textarea></details>
 </section>
@@ -305,7 +327,7 @@ function show(i){
 tabs.forEach((t,k)=>t.onclick=()=>show(k));$("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);
 $("name").oninput=()=>$("title").textContent=$("name").value||"Mythos Project";
 show(0);support();
-const FIELDS=["name","pkg","sch","ver","code"],EXTRA=["ori","bar","fs","os","brw","brwc","xcss","xjs","surl","sport","spath","sws","stime","sjson"];
+const FIELDS=["name","pkg","sch","ver","code"],EXTRA=["ori","bar","acm","acc","smi","upu","upl","fs","os","brw","brwc","xcss","xjs","surl","sport","spath","sws","stime","sjson"];
 function setCode(f,code){
   if(!Number.isInteger(code)||code<1||code>2100000000)throw Error("Kode versi harus angka bulat mulai 1");
   const x=f.data.slice();
@@ -489,7 +511,7 @@ async function buildIOS(){
     if($("wm").checked)page=cat(page,te.encode(WM));page=cat(page,te.encode(extra()));
     add("web/index.html",page);
     const c=i=>+$(i).checked,notif=+($("lokal").checked);
-    add("hka.cfg",te.encode(JSON.stringify({splash:c("spl"),refresh:c("ptr"),online:c("onl"),share:c("shr"),cam:c("cam"),mic:c("mic"),loc:c("loc"),vib:c("vib"),ask:c("ask"),notif,awake:c("awake"),audio:c("audio"),full:Number($("fs").value),bar:$("bar").value,hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
+    add("hka.cfg",te.encode(JSON.stringify({splash:c("spl"),refresh:c("ptr"),online:c("onl"),share:c("shr"),cam:c("cam"),mic:c("mic"),loc:c("loc"),vib:c("vib"),ask:c("ask"),notif,awake:c("awake"),audio:c("audio"),full:Number($("fs").value),bar:barVal(),hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
     const P="UIInterfaceOrientationPortrait",L=["UIInterfaceOrientationLandscapeLeft","UIInterfaceOrientationLandscapeRight"],o=$("ori").value;
     const plist={CFBundleExecutable:"App",CFBundleIdentifier:pkg,CFBundleName:name,CFBundleDisplayName:name,CFBundlePackageType:"APPL",CFBundleShortVersionString:ver,CFBundleVersion:String(Number($("code").value)||1),CFBundleSupportedPlatforms:["iPhoneOS"],MinimumOSVersion:"14.0",UIDeviceFamily:[1,2],UILaunchScreen:{},UIRequiresFullScreen:true,
       UISupportedInterfaceOrientations:o==="portrait"?[P]:o==="landscape"?L:[P,...L],
@@ -522,7 +544,7 @@ $("html").addEventListener("change",async()=>{
   catch(e){$("fsz").textContent="Ditolak: "+e.message;$("html").value="";$("st").textContent="File ditolak: "+e.message}
 });
 $("f").onsubmit=async e=>{
-  e.preventDefault();HKAB=null;BL=[];liveReset();$("out").textContent="";
+  e.preventDefault();HKAB=null;BL=[];liveReset();$("out").textContent="";await domOf($("icon").files[0]);
   const pkg=$("pkg").value.trim(),sch=$("sch").value.trim(),name=$("name").value.trim();
   if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return $("st").textContent="Package ID salah. Contoh: com.saya.catatan (huruf kecil, minimal dua bagian).";
   if(!/^[a-z][a-z0-9+.-]*$/.test(sch)||/^(https?|file|mailto|tel)$/.test(sch))return $("st").textContent="Skema salah. Pakai huruf kecil, contoh: catatanku.";
@@ -553,7 +575,7 @@ $("f").onsubmit=async e=>{
       setBool(m,"activity-alias","enabled",$("shr").checked);
       setBool(m,"application","usesCleartextTraffic",$("htp").checked);
       if($("bg").checked)setBool(m,"service","enabled",true);
-      await put("assets/hka.cfg",te.encode(JSON.stringify({splash:+$("spl").checked,refresh:+$("ptr").checked,exit:+$("bye").checked,online:+$("onl").checked,bg:+$("bg").checked,awake:+$("awake").checked,audio:+$("audio").checked,browser:brw(),full:Number($("fs").value),orient:$("ori").value,bar:$("bar").value,hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
+      await put("assets/hka.cfg",te.encode(JSON.stringify({splash:+$("spl").checked,refresh:+$("ptr").checked,exit:+$("bye").checked,online:+$("onl").checked,bg:+$("bg").checked,awake:+$("awake").checked,audio:+$("audio").checked,browser:brw(),full:Number($("fs").value),orient:$("ori").value,bar:barVal(),hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
       if(!template().some(f=>f.name==="assets/log.txt"))warns.push("template lama tanpa log, build ulang dengan build.yml terbaru");
     }
     try{localStorage.setItem("proj:"+src.name,JSON.stringify(Object.fromEntries(FIELDS.map(i=>[i,$(i).value]))))}catch{}
@@ -612,7 +634,7 @@ function db(mode,run){
     o.onsuccess=()=>{const t=o.result.transaction("p",mode),r=run(t.objectStore("p"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onabort=()=>no(t.error)};
   });
 }
-const checks=()=>[...boxes,$("approx"),$("ask"),$("wm"),$("push"),$("lokal"),$("spl"),$("ptr"),$("bye"),$("shr"),$("onl"),$("htp"),$("bg")];
+const checks=()=>[...boxes,$("accbar"),$("smn"),$("ofl"),$("qrs"),$("approx"),$("ask"),$("wm"),$("push"),$("lokal"),$("spl"),$("ptr"),$("bye"),$("shr"),$("onl"),$("htp"),$("bg")];
 async function saveProject(apk,apkHash){
   const p=Object.fromEntries([...FIELDS,"shape",...EXTRA].map(i=>[i,$(i).value.trim()]));
   Object.assign(p,{html:$("html").files[0],icon:$("icon").files[0],gs:$("gs").files[0],nicon:$("nicon").files[0],on:checks().filter(c=>c.checked).map(c=>c.id),at:Date.now(),tag:hkaBuild().id,blog:BL});
@@ -630,7 +652,7 @@ function openProject(p){
   for(const i of EXTRA)if(p[i])$(i).value=p[i];
   $("code").value=Number(p.code)+1;
   for(const c of checks())c.checked=p.on.includes(c.id);
-  setFile("html",p.html);setFile("icon",p.icon);setFile("gs",p.gs);setFile("nicon",p.nicon);$("name").oninput();BUILT=true;uiSync();refresh();
+  setFile("html",p.html);setFile("icon",p.icon);setFile("gs",p.gs);setFile("nicon",p.nicon);$("name").oninput();BUILT=true;uiSync();refresh();domOf($("icon").files[0]).then(accUi);accUi();
   $("out").textContent="";liveReset();$("st").textContent="Proyek dimuat. Tekan Update APK, atau ganti file di langkah 1.";show(0);
 }
 async function dlStored(p){
@@ -777,6 +799,237 @@ function hkaBuild(){
   let h=0x811c9dc5;for(const ch of pkg+"|"+r+"|"+v+"|"+c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
   return HKAB={id:"HKA1-"+v+"-"+c+"-"+r+"-"+(h>>>16).toString(16).padStart(4,"0"),v,c,n:$("name").value.trim()}
 }
+/* ===== Fitur tambahan (Android + iOS): dijalankan di dalam app ===== */
+function HKA_FEAT(c){
+  var d=document,w=window,H=w.HKA,F=w.fetch?w.fetch.bind(w):null;
+  function el(t,css,txt){var e=d.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+  function open(u){if(!/^(https?|mailto|tel):/i.test(u))return;try{if(H&&H.buka)H.buka(u);else w.open(u,"_blank")}catch(e){location.href=u}}
+  function ink(h){var n=parseInt(h.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150?"#111":"#fff"}
+  var acc=c.acc||"#3b5bdb";
+  if(c.acc){
+    var st=el("style");st.textContent=":root{accent-color:"+c.acc+"}::selection{background:"+c.acc+"66}";(d.head||d.documentElement).appendChild(st);
+    if(!d.querySelector("meta[name=theme-color]")){var m=el("meta");m.name="theme-color";m.content=c.acc;(d.head||d.documentElement).appendChild(m)}
+  }
+  if(c.sel&&c.sel.length){
+    var bar=null,tm=0;
+    var txt=function(){var s=w.getSelection&&w.getSelection();return s?String(s).trim():""};
+    var hide=function(){if(bar){bar.remove();bar=null}};
+    var run=function(a,s){
+      if(a==="salin"){
+        var fb=function(){var x=el("textarea","position:fixed;opacity:0");x.value=s;d.body.appendChild(x);x.select();try{d.execCommand("copy")}catch(e){}x.remove()};
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).catch(fb);else fb();
+      }else if(a==="bagikan"){if(navigator.share)navigator.share({text:s}).catch(function(){})}
+      else if(a==="cari"){open("https://www.google.com/search?q="+encodeURIComponent(s))}
+      else if(a.slice(0,4)==="url:"){open(a.slice(4).replace("{teks}",encodeURIComponent(s)))}
+      else{var n=a.replace(/^event:/,"");try{d.dispatchEvent(new CustomEvent("hka:teks",{detail:{aksi:n,teks:s}}))}catch(e){}if(typeof w.onHKATeks==="function")w.onHKATeks(n,s)}
+    };
+    var show=function(){
+      var s=txt();if(!s)return hide();
+      var r=w.getSelection().getRangeAt(0).getBoundingClientRect();
+      hide();
+      bar=el("div","position:fixed;z-index:2147483646;display:flex;gap:4px;padding:4px;border-radius:12px;background:"+acc+";box-shadow:0 2px 10px #0006;max-width:calc(100vw - 16px);flex-wrap:wrap");
+      bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Aksi teks terpilih");
+      c.sel.forEach(function(it){
+        var b=el("button","min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:"+ink(acc)+";font:600 15px system-ui,sans-serif;cursor:pointer",it.l);
+        b.type="button";b.addEventListener("pointerdown",function(e){e.preventDefault()});
+        b.addEventListener("click",function(){var t=txt()||s;hide();run(it.a,t)});bar.appendChild(b);
+      });
+      d.body.appendChild(bar);
+      var bw=bar.offsetWidth,bh=bar.offsetHeight,top=r.bottom+12;
+      if(top+bh>w.innerHeight-8)top=Math.max(8,r.top-bh-12);
+      bar.style.top=top+"px";bar.style.left=Math.max(8,Math.min(r.left,w.innerWidth-bw-8))+"px";
+    };
+    d.addEventListener("selectionchange",function(){clearTimeout(tm);tm=setTimeout(show,300)});
+    d.addEventListener("scroll",hide,true);
+  }
+  if(c.ofl){
+    var ob=el("div","position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:2147483645;padding:6px 12px;background:#444;color:#fff;font:600 13px system-ui,sans-serif;text-align:center","Offline. Memakai data tersimpan jika ada.");
+    ob.setAttribute("role","status");
+    var sync=function(){if(navigator.onLine)ob.remove();else if(!ob.parentNode&&d.body)d.body.appendChild(ob)};
+    w.addEventListener("online",sync);w.addEventListener("offline",sync);sync();
+    if(F&&w.caches&&w.Request){
+      w.fetch=function(i,o){
+        var q;try{q=new Request(i,o)}catch(e){return F(i,o)}
+        if(q.method!=="GET"||!/^https?:/.test(q.url))return F(q);
+        return F(q.clone()).then(function(r){
+          if(r.ok){var cp=r.clone();caches.open("hka-v1").then(function(ch){return ch.put(q,cp)}).catch(function(){})}
+          return r;
+        },function(e){
+          return caches.open("hka-v1").then(function(ch){return ch.match(q)}).then(function(m){if(m)return m;throw e});
+        });
+      };
+    }
+  }
+  if(c.upd&&c.upd.url&&F){
+    setTimeout(function(){
+      var u=c.upd.url+(c.upd.url.indexOf("?")<0?"?":"&")+"t="+Date.now();
+      F(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+        var n=Number(j.code||j.versionCode);if(!(n>c.upd.c))return;
+        try{if(localStorage.getItem("hkaUpdNo")===String(n))return}catch(e){}
+        var link=String(j.url||c.upd.dl||"");
+        var b=el("div","position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top,0px));z-index:2147483647;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:"+acc+";color:"+ink(acc)+";font:600 14px system-ui,sans-serif;box-shadow:0 2px 12px #0006");
+        b.setAttribute("role","alert");
+        var t=el("span","flex:1 1 12rem;overflow-wrap:anywhere","Update tersedia: v"+String(j.versi||j.version||n)+(j.catatan?". "+String(j.catatan).slice(0,140):""));
+        var bt=function(x,f){var e=el("button","min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#111;font:600 14px system-ui,sans-serif;cursor:pointer",x);e.type="button";e.onclick=f;return e};
+        b.appendChild(t);
+        if(/^https?:/i.test(link))b.appendChild(bt("Unduh",function(){open(link)}));
+        b.appendChild(bt("Nanti",function(){try{localStorage.setItem("hkaUpdNo",String(n))}catch(e){}b.remove()}));
+        d.body.appendChild(b);
+      }).catch(function(){});
+    },3000);
+  }
+  if(c.qr){
+    w.HKA_QR={scan:function(){return new Promise(function(res,rej){
+      if(!w.BarcodeDetector)return rej(new Error("Pemindai QR belum didukung di perangkat ini"));
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return rej(new Error("Kamera tidak tersedia. Aktifkan izin kamera."));
+      var det=new BarcodeDetector({formats:["qr_code"]}),ov=el("div","position:fixed;inset:0;z-index:2147483647;background:#000"),
+        v=el("video","width:100%;height:100%;object-fit:cover"),x=el("button","position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:#111;font:600 16px system-ui,sans-serif","Tutup"),
+        stream=null,iv=0,done=false;
+      var end=function(f,val){if(done)return;done=true;clearInterval(iv);if(stream)stream.getTracks().forEach(function(t){t.stop()});ov.remove();f(val)};
+      v.setAttribute("playsinline","");v.muted=true;x.type="button";x.onclick=function(){end(rej,new Error("Dibatalkan"))};
+      ov.appendChild(v);ov.appendChild(x);d.body.appendChild(ov);
+      navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+        if(done){s.getTracks().forEach(function(t){t.stop()});return}
+        stream=s;v.srcObject=s;return v.play();
+      }).then(function(){
+        iv=setInterval(function(){det.detect(v).then(function(r){if(r.length)end(res,r[0].rawValue)}).catch(function(){})},250);
+      }).catch(function(e){end(rej,e)});
+    })}};
+  }
+}
+
+/* ===== Template, menu teks, warna aksen, cek update ===== */
+const TPLS={
+kosong:{n:"Kosong (mulai dari nol)",h:`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aplikasiku</title>
+<style>:root{color-scheme:light dark}body{margin:0;padding:max(1rem,env(safe-area-inset-top)) 1rem 1rem;font:16px/1.5 system-ui,sans-serif}button{min-height:48px;padding:0 1rem}</style></head>
+<body><h1>Halo</h1><p>Ganti isi file ini dengan aplikasimu.</p><button type="button" id="b">Tes tombol</button><p id="o" role="status"></p>
+<script>document.getElementById("b").onclick=()=>{document.getElementById("o").textContent="Tombol bekerja"}<\/script></body></html>`},
+chatbot:{n:"Chatbot AI (dengan menu teks)",sel:"Tanya AI | event:tanya\nRingkas | event:ringkas\nTerjemahkan | event:terjemah\nSalin | salin",h:`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chatbot</title>
+<style>:root{color-scheme:light dark;--ln:#8886}*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:16px/1.5 system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+#log{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}.m{max-width:85%;padding:.6rem .8rem;border:1px solid var(--ln);border-radius:14px;overflow-wrap:anywhere;white-space:pre-wrap}.saya{align-self:flex-end}
+form{display:flex;gap:.5rem;padding:.6rem .6rem max(.6rem,env(safe-area-inset-bottom));border-top:1px solid var(--ln)}input{flex:1;min-height:48px;padding:0 .8rem;font:inherit;border:1px solid var(--ln);border-radius:12px;background:transparent;color:inherit}button{min-height:48px;padding:0 1.1rem;font:inherit;font-weight:600;border-radius:12px}.sr{position:absolute;left:-9999px}</style></head>
+<body><main id="log" role="log" aria-live="polite"></main>
+<form id="f"><label for="q" class="sr">Pesan</label><input id="q" autocomplete="off" placeholder="Tulis pesan"><button>Kirim</button></form>
+<script>
+const log=document.getElementById("log"),q=document.getElementById("q");
+function add(w,t){const d=document.createElement("div");d.className="m "+w;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
+// GANTI fungsi ini dengan panggilan ke API chatbotmu.
+async function jawab(t){return "Kamu menulis: "+t}
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value="";add("saya",t);const b=add("bot","...");b.textContent=await jawab(t).catch(x=>"Gagal: "+x.message)};
+// Menu teks terpilih: aksi dari builder tiba di sini.
+document.addEventListener("hka:teks",e=>{const p={tanya:"Jelaskan: ",ringkas:"Ringkas: ",terjemah:"Terjemahkan ke Inggris: "}[e.detail.aksi]||"";q.value=p+e.detail.teks;q.focus()});
+add("bot","Halo. Pilih teks mana saja untuk melihat menu aksi.");
+<\/script></body></html>`},
+onboarding:{n:"Onboarding 3 layar",h:`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Selamat datang</title>
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;padding:max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.5rem,env(safe-area-inset-bottom));font:16px/1.5 system-ui,sans-serif}
+main{flex:1;display:flex;flex-direction:column;justify-content:center}h1{font-size:1.8rem;margin:0 0 .6rem}.dots{display:flex;gap:.4rem;margin:1rem 0}.dots i{width:.6rem;height:.6rem;border-radius:50%;background:currentColor;opacity:.25}.dots i.on{opacity:1}
+nav{display:flex;gap:.6rem}button{flex:1;min-height:48px;font:inherit;font-weight:600;border-radius:12px}</style></head>
+<body><main><h1 id="t"></h1><p id="d"></p><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></div></main>
+<nav><button type="button" id="k">Kembali</button><button type="button" id="n">Lanjut</button></nav>
+<script>
+const S=[["Selamat datang","Ganti teks layar pertama ini."],["Fitur utama","Jelaskan satu manfaat yang paling penting."],["Siap dipakai","Tekan Mulai untuk masuk ke aplikasi."]];
+let i=0;const $=x=>document.getElementById(x);
+function r(){$("t").textContent=S[i][0];$("d").textContent=S[i][1];[...$("dots").children].forEach((e,j)=>e.className=j===i?"on":"");$("k").disabled=i===0;$("n").textContent=i===2?"Mulai":"Lanjut"}
+$("k").onclick=()=>{i--;r()};$("n").onclick=()=>{if(i<2){i++;r()}else{try{localStorage.setItem("onb","1")}catch{}document.body.innerHTML="<main><h1>Layar utama</h1><p>Taruh aplikasimu di sini.</p></main>"}};
+try{if(localStorage.getItem("onb")){$("n").click();$("n").click();$("n").click()}}catch{}
+r();
+<\/script></body></html>`},
+offline:{n:"Halaman offline dan error",ofl:1,h:`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Status koneksi</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;font:16px/1.5 system-ui,sans-serif;text-align:center}button{min-height:48px;padding:0 1.4rem;font:inherit;font-weight:600;border-radius:12px}</style></head>
+<body><main><h1 id="h">Memeriksa koneksi</h1><p id="p"></p><button type="button" id="b">Coba lagi</button></main>
+<script>
+const $=x=>document.getElementById(x);
+function r(){const on=navigator.onLine;$("h").textContent=on?"Tersambung":"Tidak ada koneksi";$("p").textContent=on?"Koneksi normal. Taruh aplikasimu di sini.":"Periksa Wi-Fi atau data seluler, lalu coba lagi."}
+$("b").onclick=()=>location.reload();addEventListener("online",r);addEventListener("offline",r);
+addEventListener("error",e=>{$("h").textContent="Terjadi kesalahan";$("p").textContent=String(e.message||"")});r();
+<\/script></body></html>`},
+qr:{n:"Pemindai QR",qr:1,cam:1,h:`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pemindai QR</title>
+<style>:root{color-scheme:light dark}body{margin:0;padding:max(1rem,env(safe-area-inset-top)) 1rem;font:16px/1.5 system-ui,sans-serif}button{min-height:48px;padding:0 1.2rem;font:inherit;font-weight:600;border-radius:12px;margin:.3rem 0}#o{overflow-wrap:anywhere;padding:.7rem;border:1px solid #8886;border-radius:12px}</style></head>
+<body><h1>Pemindai QR</h1><button type="button" id="s">Pindai QR</button><p id="o" role="status">Belum ada hasil.</p><button type="button" id="g" hidden>Buka link</button>
+<script>
+const $=x=>document.getElementById(x);let last="";
+$("s").onclick=async()=>{try{last=await HKA_QR.scan();$("o").textContent=last;$("g").hidden=!/^https?:\\/\\//i.test(last)}catch(e){$("o").textContent="Gagal: "+e.message}};
+$("g").onclick=()=>window.open(last);
+<\/script></body></html>`}
+};
+function parseSel(t){
+  const out=[];
+  for(const ln of t.split("\n")){
+    if(!ln.trim())continue;
+    const i=ln.indexOf("|"),l=(i<0?ln:ln.slice(0,i)).trim().slice(0,24);let a=i<0?"":ln.slice(i+1).trim();
+    if(!l)continue;
+    if(!a)a=l.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"aksi";
+    if(/^(salin|bagikan|cari)$/.test(a)||/^url:https?:\/\/\S+$/i.test(a)||/^event:[\w-]{1,30}$/.test(a)){}
+    else if(/^[\w-]{1,30}$/.test(a))a="event:"+a;
+    else throw Error("Aksi menu teks tidak valid di baris \""+l+"\". Pakai salin, bagikan, cari, url:https://..., atau event:nama");
+    out.push({l,a});
+  }
+  if(out.length>8)throw Error("Menu teks maksimal 8 item");
+  return out;
+}
+async function domColor(f){
+  const img=await createImageBitmap(f),c=document.createElement("canvas");c.width=c.height=32;
+  const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,32,32);
+  const px=g.getImageData(0,0,32,32).data,bk={};let best=null,bs=0;
+  for(let i=0;i<px.length;i+=4){
+    if(px[i+3]<200)continue;
+    const r=px[i],gg=px[i+1],b=px[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+    if(mx>240&&mn>225||mx<25)continue;
+    const k=(r>>5)+","+(gg>>5)+","+(b>>5),o=bk[k]||(bk[k]={n:0,r:0,g:0,b:0,s:0});
+    o.n++;o.r+=r;o.g+=gg;o.b+=b;o.s+=(mx-mn)/mx;
+  }
+  for(const k in bk){const o=bk[k],sc=o.n*(.4+o.s/o.n);if(sc>bs){bs=sc;best=o}}
+  if(!best)return null;
+  const h=v=>Math.round(v/best.n).toString(16).padStart(2,"0");
+  return "#"+h(best.r)+h(best.g)+h(best.b);
+}
+let DOM=null;
+async function domOf(f){try{DOM=f?await domColor(f):null}catch{DOM=null}}
+function accent(){const m=$("acm").value;return m==="custom"?$("acc").value:m==="auto"?(DOM||""):""}
+const barVal=()=>($("accbar").checked&&accent())||$("bar").value;
+function accUi(){
+  const m=$("acm").value;$("acc").hidden=m!=="custom";
+  $("accinfo").textContent=m==="auto"?(DOM?"Warna dominan ikon: "+DOM:"Pilih ikon dulu. Tanpa ikon, warna aksen tidak dipasang."):m==="custom"?"Warna: "+$("acc").value:"Warna aksen mati.";
+}
+function featCfg(){
+  const c={},a=accent();if(a)c.acc=a;
+  if($("smn").checked){const it=parseSel($("smi").value);if(it.length)c.sel=it}
+  const u=$("upu").value.trim();
+  if(u){let x;try{x=new URL(u)}catch{throw Error("URL versi.json salah")}if(!/^https?:$/.test(x.protocol))throw Error("URL versi.json harus http atau https");c.upd={url:x.href,dl:$("upl").value.trim(),c:Number($("code").value)||1}}
+  if($("ofl").checked)c.ofl=1;if($("qrs").checked)c.qr=1;
+  return c;
+}
+function useHtml(code,tpl){
+  if(!code.trim()){$("tst").textContent="Kode HTML masih kosong.";return}
+  setFile("html",new File([code],"index.html",{type:"text/html"}));
+  $("html").dispatchEvent(new Event("change",{bubbles:true}));
+  if(tpl){
+    if(tpl.sel){$("smn").checked=true;$("smi").value=tpl.sel}
+    if(tpl.ofl)$("ofl").checked=true;
+    if(tpl.qr)$("qrs").checked=true;
+    if(tpl.cam&&$("cam"))$("cam").checked=true;
+  }
+  $("tst").textContent="index.html diisi"+(tpl?" dari template "+tpl.n:"")+", "+Math.ceil(code.length/1024)+" KB."+(tpl&&(tpl.sel||tpl.ofl||tpl.qr)?" Fitur tambahan yang cocok ikut dinyalakan.":"");
+}
+for(const k in TPLS)$("tpls").add(new Option(TPLS[k].n,k));
+$("tplgo").onclick=()=>{const t=TPLS[$("tpls").value];if(!t){$("tst").textContent="Pilih template dulu.";return}useHtml(t.h,t)};
+$("hkgo").onclick=()=>useHtml($("hkode").value,null);
+$("smgo").onclick=()=>{const p=$("smp").value;$("smi").value=p==="ai"?TPLS.chatbot.sel:"Salin | salin\nBagikan | bagikan\nCari di web | cari";$("smn").checked=true};
+$("acm").addEventListener("change",accUi);$("acc").addEventListener("input",accUi);
+$("icon").addEventListener("change",async()=>{await domOf($("icon").files[0]);accUi()});
+$("upcopy").onclick=async()=>{
+  const v=($("ver").value.trim()||"1.0.0").split("."),n=v.map(Number);if(n.every(Number.isFinite))n[n.length-1]++;
+  const j=JSON.stringify({code:(Number($("code").value)||1)+1,versi:n.every(Number.isFinite)?n.join("."):v.join("."),url:"https://contoh.com/app.apk",catatan:"Perbaikan dan fitur baru"},null,2);
+  $("upex").value=j;$("upex").hidden=false;
+  try{await navigator.clipboard.writeText(j);$("upst").textContent="Contoh tersalin. Simpan sebagai versi.json di hosting."}catch{$("upst").textContent="Salin teks di bawah, simpan sebagai versi.json di hosting."}
+};
+accUi();
+
 function extra(){
   const css=$("xcss").value+($("xsel").checked?"\n*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}":"");
   const srv=$("surl").value.trim(),port=$("sport").value.trim();let o="";
@@ -791,6 +1044,7 @@ function extra(){
   if(cfg.path||cfg.websocket||cfg.timeout||cfg.extra)js+="window.APP_CONFIG="+JSON.stringify(cfg)+";";
   if($("xcss").value)bl("I","inject","CSS tambahan "+Math.ceil($("xcss").value.length/1024)+" KB");if($("xjs").value)bl("I","inject","JavaScript tambahan "+Math.ceil($("xjs").value.length/1024)+" KB (dijalankan di app)");
   if(cfg.path||cfg.websocket||cfg.timeout)bl("I","server","path="+(cfg.path||"-")+" ws="+(cfg.websocket||"-")+" timeout="+(cfg.timeout||"-"));
+  const fc=featCfg();if(Object.keys(fc).length){js+="("+HKA_FEAT.toString()+")("+JSON.stringify(fc)+");";bl("I","fitur","aktif: "+Object.keys(fc).join(", "))}
   js+=LOGJS+$("xjs").value;
   if(js)o+="\n<script>"+js.replace(/<\/script/gi,"<\\/script")+"</scr"+"ipt>";
   return o;
@@ -855,4 +1109,4 @@ for(const i of ["html","icon"])$(i).addEventListener("change",()=>setTimeout(sta
 for(const [f,t] of [["fcss","xcss"],["fjs","xjs"]])$(f).onchange=async()=>{const x=$(f).files[0];if(x&&x.size<=5*MB){$(t).value+=($(t).value?"\n":"")+await x.text();$("st").textContent=x.name+" ditambahkan ("+Math.ceil(x.size/1024)+" KB) dan ikut masuk app."}else if(x)alert("File terlalu besar (maks 5 MB)");$(f).value=""};
 $("baru").onclick=()=>{if(confirm("Mulai proyek baru? Isian yang belum dibuat akan hilang. Proyek tersimpan tetap ada."))location.reload()};
 state();
-</script></body></html>
+</script><script>if(/#test$|[?&]test(&|$)/.test(location.hash+location.search)){var ts=document.createElement("script");ts.src="test-builder.js";document.body.append(ts)}</script></body></html>
