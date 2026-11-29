@@ -2,10 +2,10 @@ name: Build template iOS
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   ipa:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Tulis source
         run: |
@@ -211,6 +211,10 @@ jobs:
           xcrun --sdk iphoneos swiftc -parse-as-library -O -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios14.0 -o Payload/App.app/App App.swift
           zip -qry template-ios.ipa Payload
           printf 'var IPA="%s";\n' "$(base64 -i template-ios.ipa | tr -d '\n')" > template-ios-data.js
+      - name: Terbitkan link unduh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-$GITHUB_RUN_NUMBER" template-ios.ipa template-ios-data.js --repo "$GITHUB_REPOSITORY" --title "Template iOS $GITHUB_RUN_NUMBER" --notes "Template untuk builder" --latest
       - uses: actions/upload-artifact@v4
         with:
           name: template-ios
