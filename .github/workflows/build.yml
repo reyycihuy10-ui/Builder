@@ -371,7 +371,13 @@ jobs:
                                       tab.putBinder("android.support.customtabs.extra.SESSION", null);
                                       i.putExtras(tab);
                                   }
-                                  startActivity(i);
+                                  String pk = cfg.optString("browser", "");
+                                  if (!sc.startsWith("http") || pk.isEmpty()) startActivity(i);
+                                  else if ("ask".equals(pk)) startActivity(Intent.createChooser(i, null));
+                                  else {
+                                      try { startActivity(new Intent(i).setPackage(pk)); }
+                                      catch (Exception e2) { startActivity(i); }
+                                  }
                               }
                               catch (Exception e) { Toast.makeText(MainActivity.this, "Tidak ada aplikasi pembuka", Toast.LENGTH_SHORT).show(); }
                           }
@@ -592,6 +598,7 @@ jobs:
           printf '%s' '{"splash":0,"refresh":0,"exit":0,"online":0,"bg":0,"full":1,"orient":"auto","bar":"#000000"}' > app/src/main/assets/hka.cfg
 
           echo 1 > app/src/main/assets/bg.txt
+          echo 1 > app/src/main/assets/brw.txt
 
           cat > app/src/main/assets/hka.js <<'EOF'
           (function () {
