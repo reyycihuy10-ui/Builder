@@ -1,0 +1,123 @@
+name: Build IPA tanpa tanda tangan
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Nama app
+        default: Mythos
+      bundle:
+        description: Bundle ID (huruf kecil, titik)
+        default: com.saya.aplikasi
+      version:
+        description: Versi
+        default: 1.0.0
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-14
+    env:
+      APP_NAME: ${{ inputs.name }}
+      BUNDLE_ID: ${{ inputs.bundle }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cek isi web
+        run: test -f web/index.html || { echo "Taruh index.html di folder web/"; exit 1; }
+      - name: Tulis source
+        run: |
+          mkdir -p build
+          cat > build/App.swift <<'EOF'
+          import UIKit
+          import WebKit
+
+          final class VC: UIViewController, WKNavigationDelegate {
+              var web: WKWebView!
+              override func viewDidLoad() {
+                  super.viewDidLoad()
+                  view.backgroundColor = .black
+                  let c = WKWebViewConfiguration()
+                  c.allowsInlineMediaPlayback = true
+                  c.mediaTypesRequiringUserActionForPlayback = []
+                  web = WKWebView(frame: .zero, configuration: c)
+                  web.translatesAutoresizingMaskIntoConstraints = false
+                  web.navigationDelegate = self
+                  web.allowsBackForwardNavigationGestures = true
+                  web.isOpaque = false
+                  web.backgroundColor = .black
+                  web.scrollView.backgroundColor = .black
+                  view.addSubview(web)
+                  NSLayoutConstraint.activate([
+                      web.topAnchor.constraint(equalTo: view.topAnchor),
+                      web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                      web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                      web.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+                  ])
+                  let dir = Bundle.main.resourceURL!.appendingPathComponent("web")
+                  web.loadFileURL(dir.appendingPathComponent("index.html"), allowingReadAccessTo: dir)
+              }
+              func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                  if let u = a.request.url, let s = u.scheme, s == "http" || s == "https" || s == "mailto" || s == "tel",
+                     a.targetFrame == nil || a.navigationType == .linkActivated {
+                      UIApplication.shared.open(u)
+                      decisionHandler(.cancel)
+                  } else {
+                      decisionHandler(.allow)
+                  }
+              }
+              override var prefersStatusBarHidden: Bool { true }
+              override var prefersHomeIndicatorAutoHidden: Bool { true }
+          }
+
+          @main
+          final class AppDelegate: UIResponder, UIApplicationDelegate {
+              var window: UIWindow?
+              func application(_ app: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+                  window = UIWindow(frame: UIScreen.main.bounds)
+                  window?.rootViewController = VC()
+                  window?.makeKeyAndVisible()
+                  return true
+              }
+          }
+          EOF
+
+          cat > build/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>App</string>
+            <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+            <key>CFBundleName</key><string>$APP_NAME</string>
+            <key>CFBundleDisplayName</key><string>$APP_NAME</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>MinimumOSVersion</key><string>14.0</string>
+            <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+            <key>UILaunchScreen</key><dict/>
+            <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+            <key>UISupportedInterfaceOrientations</key><array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+          </dict></plist>
+          EOF
+      - name: Compile
+        run: |
+          APP="build/Payload/App.app"
+          mkdir -p "$APP"
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun swiftc -parse-as-library -O -sdk "$SDK" -target arm64-apple-ios14.0 -o "$APP/App" build/App.swift
+          cp build/Info.plist "$APP/Info.plist"
+          cp -R web "$APP/web"
+          plutil -lint "$APP/Info.plist"
+      - name: Bungkus IPA
+        run: |
+          cd build
+          zip -qry ../app.ipa Payload
+          ls -l ../app.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-ipa
+          path: app.ipa
