@@ -4,13 +4,13 @@ on:
     inputs:
       name:
         description: Nama app
-        default: Mythos
+        default: "index"
       bundle:
         description: Bundle ID (huruf kecil, titik)
-        default: com.saya.aplikasi
+        default: com.hka.aindex5y7g
       version:
         description: Versi
-        default: 1.0.0
+        default: "1.0.0"
 permissions:
   contents: read
 jobs:
