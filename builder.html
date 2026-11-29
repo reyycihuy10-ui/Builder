@@ -86,7 +86,7 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 .i-pen{--i:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAM1BMVEVMaXH////////////////////////////////////////////////////////////////x7/yuAAAAEHRSTlMAQN+Az+8Qn2AwUHC/jyCv02qYRAAAAJtJREFUeNq9lEEOwzAIBHEdYztqFP7/2qS5td7Iox6y59EAEmD2YPZ4MTAidp9jNa6sxHeF+T7JyDdzxldu+2zxE0e+M1VivQygbLOHSBNgUSCrKytLbpzFF+ZzOgf0Ya4KrDTIQV+3/30muAVt4MmpJUzQJwo7XGntG3e13tzIBrkOOXvPD0mN0hiY2P+oiTykrU9f4Zqz2/M5AEfzIv2LsnE1AAAAAElFTkSuQmCC)}
 .osb:disabled{opacity:.4;cursor:not-allowed}button[hidden]{display:none}#xhtml,#xicon,#baru{margin-top:.5rem;min-height:44px}.brwb img{flex:none}
 </style></head><body><header><h1 id="title">Mythos Project</h1><p id="step"></p><button type="button" id="baru">Proyek baru</button><details id="setbox"><summary class="ic i-set">Setelan</summary><label for="theme">Tema</label><select id="theme"><option value="">Ikuti sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select><p>ID perangkat<small id="sid" style="overflow-wrap:anywhere"></small></p></details><p id="https" role="alert" hidden></p>
-<nav aria-label="Langkah"><button type="button">1. Aplikasi</button><button type="button">2. Izin</button><button type="button">3. Buat</button><button type="button">4. Proyek</button></nav></header><main>
+<nav aria-label="Langkah"><button type="button">1. Aplikasi</button><button type="button">2. Izin dan fitur</button><button type="button">3. Buat</button><button type="button">4. Proyek</button></nav></header><main>
 <form id="f" novalidate>
 <div id="osbar" role="group" aria-label="Platform tujuan"></div><input type="hidden" id="os" value="android">
 <section><h2>Aplikasi</h2>
@@ -117,15 +117,24 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <label class="c"><input type="checkbox" id="shr" checked><span>Bagikan dan terima file<small>HTML memanggil navigator.share() atau HKA.bagikan(judul, teks, url). App muncul di menu Bagikan Android, isinya masuk lewat event appterima</small></span></label>
 <label class="c"><input type="checkbox" id="onl" checked><span>App butuh internet<small>Tampilkan halaman offline dengan tombol Coba lagi. HTML juga bisa memanggil HKA.offline()</small></span></label>
 <label class="c"><input type="checkbox" id="bg" checked><span>Tetap jalan di latar belakang<small>Notifikasi tetap tampil, app tidak dimatikan sistem saat diminimalkan. Aktifkan di APK Mythos Project supaya build besar terus jalan</small></span></label>
-<h2 class="no-ios">Browser untuk link luar</h2><p class="no-ios">Link http(s) dan login Google dibuka di browser pilihan, bukan di dalam app. Daftar urut dari paling disarankan. Angka di pojok = urutan prioritas: yang kamu pilih pertama dicoba lebih dulu. "Bawaan sistem" di paling akhir untuk HP tanpa browser pilihan.</p><p id="old3" role="status"></p><div id="brwgrid"></div><input type="hidden" id="brw" value=""><label for="brwc">Browser lain: package ID, pisahkan koma (opsional)</label><input id="brwc" placeholder="com.android.chrome" autocapitalize="off"></div><details id="ftbox"><summary class="ic i-set">Fitur tambahan (Android dan iOS)</summary>
+<h2 class="no-ios">Browser untuk link luar</h2><p class="no-ios">Link http(s) dan login Google dibuka di browser pilihan, bukan di dalam app. Daftar urut dari paling disarankan. Angka di pojok = urutan prioritas: yang kamu pilih pertama dicoba lebih dulu. "Bawaan sistem" di paling akhir untuk HP tanpa browser pilihan.</p><p id="old3" role="status"></p><div id="brwgrid"></div><input type="hidden" id="brw" value=""><label for="brwc">Browser lain: package ID, pisahkan koma (opsional)</label><input id="brwc" placeholder="com.android.chrome" autocapitalize="off"></div><details><summary class="ic i-code">Tambah file ke proyek (server.js, css, json) dan edit</summary><label for="eadd">Tambah file code (.js, .css, .env, .json, dll)</label><input id="eadd" type="file" multiple><label for="efile">File</label><select id="efile"></select><p><button type="button" id="eopen">Buka</button> <button type="button" id="esave">Simpan</button></p><ul id="flist" aria-label="File proyek"></ul><label for="etext">Isi file</label><textarea id="etext" spellcheck="false" autocapitalize="off"></textarea><p id="est" role="status">Belum ada file.</p></details>
+<details><summary class="ic i-code">Server hosting</summary><label for="spre">Preset</label><select id="spre"></select><p><a id="slink" class="dl" target="_blank" rel="noopener noreferrer" hidden></a></p><label for="surl">URL server atau API</label><input id="surl" type="url" placeholder="https://alamat-server-kamu"><label for="sport">Port (opsional)</label><input id="sport" type="number" min="1" max="65535"><label for="spath">Path API (opsional)</label><input id="spath" placeholder="/api/v1"><label for="sws">URL WebSocket (opsional)</label><input id="sws" type="url" placeholder="wss://alamat"><label for="stime">Batas waktu, detik (opsional)</label><input id="stime" type="number" min="1" max="600"><label for="sjson">Konfigurasi tambahan, JSON (opsional)</label><textarea id="sjson" placeholder='{"projectId":"..."}'></textarea><small>Jangan isi password atau kunci rahasia, bisa dibaca dari file app.</small><p><button type="button" id="ssave">Simpan sebagai preset</button></p><small>Alamat tersedia di app sebagai window.APP_SERVER dan konfigurasi sebagai window.APP_CONFIG. Code app kamu yang harus memakainya.</small></details>
+<details><summary class="ic i-set">Lanjutan</summary><label class="c"><input type="checkbox" id="xsel"><span>Nonaktifkan tekan lama dan pilih teks</span></label><label class="c"><input type="checkbox" id="xawake" checked><span>Layar tetap menyala<small>Jika WebView mendukung</small></span></label><label for="fcss">Tambah file CSS</label><input id="fcss" type="file" accept=".css"><label for="xcss">Sisipkan CSS</label><textarea id="xcss"></textarea><label for="fjs">Tambah file JavaScript (dijalankan di app)</label><input id="fjs" type="file" accept=".js"><label for="xjs">Sisipkan JavaScript</label><textarea id="xjs"></textarea></details>
+</section>
+<section><h2>Izin dan fitur</h2>
+<details id="ftbox" open><summary class="ic i-set">Fitur tambahan (Android dan iOS)</summary>
 <h3>Warna aksen</h3><small>Dipakai untuk sorotan teks, kontrol form, menu teks, dan banner update.</small>
-<label for="acm">Warna</label><select id="acm"><option value="auto" selected>Otomatis dari warna dominan ikon</option><option value="custom">Pilih sendiri</option><option value="off">Mati</option></select>
+<label for="acm">Warna</label><select id="acm"><option value="auto" selected>Otomatis dari warna dominan ikon</option><option value="page">Otomatis dari halaman HTML atau domain</option><option value="custom">Pilih sendiri</option><option value="off">Mati</option></select>
 <input id="acc" type="color" value="#3b5bdb" aria-label="Warna aksen pilihan sendiri" hidden><p id="accinfo" role="status"></p>
 <label class="c"><input type="checkbox" id="accbar"><span>Samakan warna status bar dan splash dengan warna aksen<small>Menimpa kolom Warna status bar</small></span></label>
 <h3>Menu teks terpilih</h3><small>Muncul saat teks dipilih. Aksi: salin, bagikan, cari, url:https://situs/?q={teks}, atau event:nama (diterima halamanmu lewat event hka:teks atau fungsi window.onHKATeks). Tidak berguna jika "Nonaktifkan pilih teks" aktif.</small>
 <label class="c"><input type="checkbox" id="smn"><span>Aktifkan menu teks terpilih</span></label>
-<label for="smp">Contoh isi</label><select id="smp"><option value="ai">Chatbot AI</option><option value="um">Umum</option></select><p><button type="button" id="smgo">Isi dengan contoh</button></p>
-<label for="smi">Satu item per baris: Nama | aksi (maks 8)</label><textarea id="smi" rows="5" spellcheck="false" autocapitalize="off" placeholder="Tanya AI | event:tanya"></textarea>
+<label for="smp">Template bar aksi</label><select id="smp"></select><p><button type="button" id="smgo">Pakai template</button></p>
+<label for="smlb">Tambah tombol sendiri: nama</label><input id="smlb" maxlength="24" placeholder="Tanya AI" autocomplete="off">
+<label for="smak">Aksi</label><select id="smak"><option value="salin">Salin</option><option value="bagikan">Bagikan</option><option value="cari">Cari di Google</option><option value="url">Buka URL (tulis {teks})</option><option value="event" selected>Kirim ke kode HTML</option></select>
+<input id="smarg" placeholder="nama-event" autocapitalize="off" autocomplete="off" aria-label="URL atau nama event"><p><button type="button" id="smadd">Tambahkan ke daftar</button></p><p id="smst" role="status"></p>
+<label for="smi">Daftar tombol (bisa diedit): Nama | aksi, maks 8</label><textarea id="smi" rows="5" spellcheck="false" autocapitalize="off" placeholder="Tanya AI | event:tanya"></textarea>
+<label for="smcode">Kode HTML untuk menerima aksi event</label><textarea id="smcode" rows="7" readonly spellcheck="false"></textarea><p><button type="button" id="smcp">Salin kode</button></p>
 <h3>Cek update otomatis</h3><small>Buat file versi.json di hosting gratis (GitHub Pages). App memeriksanya saat dibuka dan menampilkan banner jika code-nya lebih besar dari code app ini.</small>
 <label for="upu">URL versi.json</label><input id="upu" type="url" placeholder="https://nama.github.io/repo/versi.json" autocapitalize="off">
 <label for="upl">Link unduh cadangan (jika versi.json tanpa url)</label><input id="upl" type="url" placeholder="https://..." autocapitalize="off">
@@ -134,11 +143,7 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <label class="c"><input type="checkbox" id="ofl"><span>Mode offline<small>Banner Offline dan cadangan untuk fetch GET (butuh Cache API di WebView)</small></span></label>
 <label class="c"><input type="checkbox" id="qrs"><span>Pemindai QR (window.HKA_QR.scan())<small>Butuh izin kamera. Android saja jika WebView punya BarcodeDetector, iOS belum</small></span></label>
 </details>
-<details><summary class="ic i-code">Tambah file ke proyek (server.js, css, json) dan edit</summary><label for="eadd">Tambah file code (.js, .css, .env, .json, dll)</label><input id="eadd" type="file" multiple><label for="efile">File</label><select id="efile"></select><p><button type="button" id="eopen">Buka</button> <button type="button" id="esave">Simpan</button></p><ul id="flist" aria-label="File proyek"></ul><label for="etext">Isi file</label><textarea id="etext" spellcheck="false" autocapitalize="off"></textarea><p id="est" role="status">Belum ada file.</p></details>
-<details><summary class="ic i-code">Server hosting</summary><label for="spre">Preset</label><select id="spre"></select><p><a id="slink" class="dl" target="_blank" rel="noopener noreferrer" hidden></a></p><label for="surl">URL server atau API</label><input id="surl" type="url" placeholder="https://alamat-server-kamu"><label for="sport">Port (opsional)</label><input id="sport" type="number" min="1" max="65535"><label for="spath">Path API (opsional)</label><input id="spath" placeholder="/api/v1"><label for="sws">URL WebSocket (opsional)</label><input id="sws" type="url" placeholder="wss://alamat"><label for="stime">Batas waktu, detik (opsional)</label><input id="stime" type="number" min="1" max="600"><label for="sjson">Konfigurasi tambahan, JSON (opsional)</label><textarea id="sjson" placeholder='{"projectId":"..."}'></textarea><small>Jangan isi password atau kunci rahasia, bisa dibaca dari file app.</small><p><button type="button" id="ssave">Simpan sebagai preset</button></p><small>Alamat tersedia di app sebagai window.APP_SERVER dan konfigurasi sebagai window.APP_CONFIG. Code app kamu yang harus memakainya.</small></details>
-<details><summary class="ic i-set">Lanjutan</summary><label class="c"><input type="checkbox" id="xsel"><span>Nonaktifkan tekan lama dan pilih teks</span></label><label class="c"><input type="checkbox" id="xawake" checked><span>Layar tetap menyala<small>Jika WebView mendukung</small></span></label><label for="fcss">Tambah file CSS</label><input id="fcss" type="file" accept=".css"><label for="xcss">Sisipkan CSS</label><textarea id="xcss"></textarea><label for="fjs">Tambah file JavaScript (dijalankan di app)</label><input id="fjs" type="file" accept=".js"><label for="xjs">Sisipkan JavaScript</label><textarea id="xjs"></textarea></details>
-</section>
-<section><h2>Izin</h2><p>Hanya izin yang dicentang yang masuk ke APK.</p>
+<p>Hanya izin yang dicentang yang masuk ke APK.</p>
 <p id="old" role="status"></p>
 <label class="c"><input type="checkbox" id="net" data-p="INTERNET ACCESS_NETWORK_STATE" checked><span>Internet<small>Memuat konten online, API, dan CDN</small></span></label>
 <label class="c"><input type="checkbox" id="htp"><span>Izinkan HTTP polos<small>Bawaan mati: hanya HTTPS. Nyalakan hanya kalau server belum punya HTTPS, data terkirim tanpa enkripsi</small></span></label>
@@ -805,10 +810,32 @@ function HKA_FEAT(c){
   function el(t,css,txt){var e=d.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
   function open(u){if(!/^(https?|mailto|tel):/i.test(u))return;try{if(H&&H.buka)H.buka(u);else w.open(u,"_blank")}catch(e){location.href=u}}
   function ink(h){var n=parseInt(h.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150?"#111":"#fff"}
-  var acc=c.acc||"#3b5bdb";
-  if(c.acc){
-    var st=el("style");st.textContent=":root{accent-color:"+c.acc+"}::selection{background:"+c.acc+"66}";(d.head||d.documentElement).appendChild(st);
-    if(!d.querySelector("meta[name=theme-color]")){var m=el("meta");m.name="theme-color";m.content=c.acc;(d.head||d.documentElement).appendChild(m)}
+  var acc=c.acc||"#3b5bdb",st=null,mt=null;
+  function setAcc(h){
+    acc=h;
+    if(!st){st=el("style");(d.head||d.documentElement).appendChild(st)}
+    st.textContent=":root{accent-color:"+h+"}::selection{background:"+h+"66}";
+    if(!d.querySelector("meta[name=theme-color]")){if(!mt){mt=el("meta");mt.name="theme-color";(d.head||d.documentElement).appendChild(mt)}mt.content=h}
+  }
+  function toHex(col){
+    try{var x=el("canvas").getContext("2d");x.fillStyle="#010203";x.fillStyle=col;x.fillRect(0,0,1,1);var p=x.getImageData(0,0,1,1).data;
+      if(p[3]<200)return "";return "#"+[p[0],p[1],p[2]].map(function(v){return ("0"+v.toString(16)).slice(-2)}).join("")}catch(e){return ""}
+  }
+  function lively(h){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx>40&&(mx-mn)/mx>.25}
+  function pageColor(){
+    var m=d.querySelector("meta[name=theme-color]"),h;
+    if(m&&(h=toHex(m.content))&&lively(h))return h;
+    var cs=getComputedStyle(d.documentElement),vs=["--accent","--primary","--brand","--color-primary","--main","--theme","--aksen"];
+    for(var i=0;i<vs.length;i++){var v=cs.getPropertyValue(vs[i]).trim();if(v&&(h=toHex(v))&&lively(h))return h}
+    var bs=d.querySelectorAll("button,[role=button],a.btn,.btn,input[type=submit]");
+    for(var j=0;j<bs.length&&j<12;j++){h=toHex(getComputedStyle(bs[j]).backgroundColor);if(h&&lively(h))return h}
+    return "";
+  }
+  if(c.acc)setAcc(c.acc);
+  if(c.accPage){
+    var scan=function(){var h=pageColor();if(h&&h!==acc)setAcc(h)};
+    if(d.readyState==="complete")setTimeout(scan,300);else w.addEventListener("load",function(){setTimeout(scan,300)});
+    setTimeout(scan,2500);
   }
   if(c.sel&&c.sel.length){
     var bar=null,tm=0;
@@ -990,14 +1017,14 @@ async function domColor(f){
 }
 let DOM=null;
 async function domOf(f){try{DOM=f?await domColor(f):null}catch{DOM=null}}
-function accent(){const m=$("acm").value;return m==="custom"?$("acc").value:m==="auto"?(DOM||""):""}
+function accent(){const m=$("acm").value;return m==="custom"?$("acc").value:m==="auto"||m==="page"?(DOM||""):""}
 const barVal=()=>($("accbar").checked&&accent())||$("bar").value;
 function accUi(){
   const m=$("acm").value;$("acc").hidden=m!=="custom";
-  $("accinfo").textContent=m==="auto"?(DOM?"Warna dominan ikon: "+DOM:"Pilih ikon dulu. Tanpa ikon, warna aksen tidak dipasang."):m==="custom"?"Warna: "+$("acc").value:"Warna aksen mati.";
+  $("accinfo").textContent=m==="auto"?(DOM?"Warna dominan ikon: "+DOM:"Pilih ikon dulu. Tanpa ikon, warna aksen tidak dipasang."):m==="page"?"Dibaca saat app jalan dari halaman HTML atau domain (theme-color, variabel --accent atau --primary, warna tombol)."+(DOM?" Cadangan: "+DOM+" dari ikon.":""):m==="custom"?"Warna: "+$("acc").value:"Warna aksen mati.";
 }
 function featCfg(){
-  const c={},a=accent();if(a)c.acc=a;
+  const c={},a=accent();if(a)c.acc=a;if($("acm").value==="page")c.accPage=1;
   if($("smn").checked){const it=parseSel($("smi").value);if(it.length)c.sel=it}
   const u=$("upu").value.trim();
   if(u){let x;try{x=new URL(u)}catch{throw Error("URL versi.json salah")}if(!/^https?:$/.test(x.protocol))throw Error("URL versi.json harus http atau https");c.upd={url:x.href,dl:$("upl").value.trim(),c:Number($("code").value)||1}}
@@ -1019,7 +1046,30 @@ function useHtml(code,tpl){
 for(const k in TPLS)$("tpls").add(new Option(TPLS[k].n,k));
 $("tplgo").onclick=()=>{const t=TPLS[$("tpls").value];if(!t){$("tst").textContent="Pilih template dulu.";return}useHtml(t.h,t)};
 $("hkgo").onclick=()=>useHtml($("hkode").value,null);
-$("smgo").onclick=()=>{const p=$("smp").value;$("smi").value=p==="ai"?TPLS.chatbot.sel:"Salin | salin\nBagikan | bagikan\nCari di web | cari";$("smn").checked=true};
+const SMP={
+  ai:["Chatbot AI",TPLS.chatbot.sel],
+  um:["Umum","Salin | salin\nBagikan | bagikan\nCari di web | cari"],
+  kamus:["Kamus dan belajar","Arti | url:https://www.google.com/search?q=arti+{teks}\nTerjemahkan | url:https://translate.google.com/?sl=auto&tl=id&text={teks}&op=translate\nSalin | salin\nCari di web | cari"],
+  belanja:["Belanja","Cek harga | url:https://www.google.com/search?q=harga+{teks}\nSalin | salin\nBagikan | bagikan"],
+  catatan:["Catatan","Simpan catatan | event:catat\nSalin | salin\nBagikan | bagikan"]
+};
+for(const k in SMP)$("smp").add(new Option(SMP[k][0],k));
+function smCode(){
+  let ev=[];try{ev=parseSel($("smi").value).filter(x=>x.a.startsWith("event:")).map(x=>x.a.slice(6))}catch{}
+  $("smcode").value=ev.length?'document.addEventListener("hka:teks", (e) => {\n  const { aksi, teks } = e.detail;\n'+ev.map((n,i)=>"  "+(i?"else ":"")+'if (aksi === "'+n+'") {\n    // kode kamu, teks yang dipilih ada di variabel teks\n  }').join("\n")+"\n});":"Belum ada aksi event:nama di daftar. Tambahkan satu untuk melihat contoh kode.";
+}
+$("smgo").onclick=()=>{$("smi").value=SMP[$("smp").value][1];$("smn").checked=true;smCode()};
+$("smadd").onclick=()=>{
+  const l=$("smlb").value.trim().replace(/[|\n]/g," "),k=$("smak").value,v=$("smarg").value.trim().replace(/\s+/g,"");
+  if(!l){$("smst").textContent="Isi nama tombol dulu.";return}
+  let a=k;if(k==="url"){if(!/^https?:\/\//i.test(v)){$("smst").textContent="URL harus diawali http:// atau https://. Tulis {teks} di tempat teks pilihan.";return}a="url:"+v}
+  else if(k==="event"){if(!/^[\w-]{1,30}$/.test(v)){$("smst").textContent="Nama event: huruf, angka, strip, maksimal 30.";return}a="event:"+v}
+  $("smi").value=($("smi").value.trim()?$("smi").value.trim()+"\n":"")+l+" | "+a;$("smn").checked=true;$("smlb").value="";$("smarg").value="";
+  $("smst").textContent="Ditambahkan. Total "+$("smi").value.trim().split("\n").length+" item.";smCode();
+};
+$("smak").onchange=()=>{const k=$("smak").value;$("smarg").hidden=!(k==="url"||k==="event");$("smarg").placeholder=k==="url"?"https://situs.com/?q={teks}":"nama-event"};
+$("smi").addEventListener("input",smCode);
+$("smcp").onclick=async()=>{try{await navigator.clipboard.writeText($("smcode").value);$("smst").textContent="Kode tersalin."}catch{$("smst").textContent="Salin manual dari kotak kode."}};
 $("acm").addEventListener("change",accUi);$("acc").addEventListener("input",accUi);
 $("icon").addEventListener("change",async()=>{await domOf($("icon").files[0]);accUi()});
 $("upcopy").onclick=async()=>{
@@ -1028,7 +1078,7 @@ $("upcopy").onclick=async()=>{
   $("upex").value=j;$("upex").hidden=false;
   try{await navigator.clipboard.writeText(j);$("upst").textContent="Contoh tersalin. Simpan sebagai versi.json di hosting."}catch{$("upst").textContent="Salin teks di bawah, simpan sebagai versi.json di hosting."}
 };
-accUi();
+accUi();smCode();
 
 function extra(){
   const css=$("xcss").value+($("xsel").checked?"\n*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}":"");

@@ -56,6 +56,16 @@ P.querySelector("#trun").onclick=async function(){
     add(q("#html").files[0]?.name==="index.html"&&g("smn").checked&&g("smi").value.split("\n").length===4,"template Chatbot: HTML terisi, menu teks menyala");
     g("hkode").value="<!doctype html><h1>kode saya</h1>";g("hkgo").click();await sleep(200);
     add((await q("#html").files[0].text()).includes("kode saya"),"tulis kode HTML langsung");
+    const secs=[...document.querySelectorAll("section")];
+    add(secs[0].contains(g("tplbox"))&&secs[1].contains(g("ftbox")),"lokasi: template di langkah 1, fitur tambahan di langkah 2");
+    add(g("smp").options.length===5,"template bar aksi tersedia (5)");
+    g("smi").value="";g("smlb").value="Tanya AI";g("smak").value="event";g("smarg").value="tanya";g("smadd").click();
+    g("smlb").value="Arti";g("smak").value="url";g("smarg").value="https://kamus.test/?q={teks}";g("smadd").click();
+    g("smlb").value="Salin";g("smak").value="salin";g("smadd").click();
+    add(g("smi").value==="Tanya AI | event:tanya\nArti | url:https://kamus.test/?q={teks}\nSalin | salin","editor bar aksi: tambah 3 tombol",g("smst").textContent);
+    add(g("smcode").value.includes('aksi === "tanya"'),"kode HTML penerima aksi dibuat");
+    g("smlb").value="Bad";g("smak").value="url";g("smarg").value="javascript:alert(1)";g("smadd").click();
+    add(/diawali http/.test(g("smst").textContent)&&!g("smi").value.includes("Bad"),"URL non-http ditolak");
     let pe="";try{parseSel("A|rm -rf")}catch(e){pe=e.message}
     add(/tidak valid/.test(pe)&&parseSel("Tanya|event:tanya\nSalin|salin").length===2,"menu teks: aksi dicek");
     g("acm").value="custom";g("acc").value="#d41f28";g("smn").checked=true;g("ofl").checked=true;g("qrs").checked=true;g("upu").value="https://contoh.com/versi.json";
