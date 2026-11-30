@@ -52,7 +52,15 @@ jobs:
           <resources>
               <style name="Layar" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
                   <item name="android:windowBackground">@android:color/black</item>
+              <item name="android:colorAccent">@color/hka_accent</item>
+              <item name="android:colorControlActivated">@color/hka_accent</item>
               </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources>
+              <color name="hka_accent">#A1B2C3</color>
           </resources>
           EOF
 
@@ -60,6 +68,8 @@ jobs:
           <resources>
               <style name="Layar" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
                   <item name="android:windowBackground">@android:color/black</item>
+              <item name="android:colorAccent">@color/hka_accent</item>
+              <item name="android:colorControlActivated">@color/hka_accent</item>
                   <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
               </style>
           </resources>
@@ -493,6 +503,7 @@ jobs:
                           Uri u = r.getUrl();
                           if (u.toString().startsWith("file:///android_asset/")) return false;
                           String sc = u.getScheme();
+                          if (cfg.optInt("link") == 1 && ("http".equals(sc) || "https".equals(sc))) return false;
                           if ("http".equals(sc) || "https".equals(sc) || "mailto".equals(sc) || "tel".equals(sc)) {
                               try {
                                   Intent i = new Intent(Intent.ACTION_VIEW, u);
@@ -777,6 +788,7 @@ jobs:
 
           echo 1 > app/src/main/assets/bg.txt
           echo 1 > app/src/main/assets/brw.txt
+          echo 1 > app/src/main/assets/link.txt
           echo 1 > app/src/main/assets/izin.txt
           echo 1 > app/src/main/assets/multi.txt
           echo 1 > app/src/main/assets/log.txt
