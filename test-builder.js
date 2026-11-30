@@ -74,6 +74,13 @@ P.querySelector("#trun").onclick=async function(){
     const inj=extra();
     add(inj.includes("hka:teks")&&inj.includes("HKA_QR")&&inj.includes("hka-v1"),"script fitur disisipkan ke halaman app");
     g("acm").value="auto";g("ofl").checked=false;g("qrs").checked=false;g("upu").value="";
+    add(document.querySelectorAll("#stechg .tgb").length===7&&document.querySelectorAll("#sdbg .tgb").length===4,"bahasa (7) dan database (4) tersedia");
+    q("#stechg [data-t=nodejs]").click();q("#sdbg [data-t=mongodb]").click();
+    const sf=srvFiles();
+    add(sf[0][0]==="server.js"&&sf[0][1].includes("mongodb")&&sf[1][1].includes('"mongodb"')&&sf[2][1].includes("MONGO_URL"),"file server sesuai bahasa dan database");
+    g("ssrv").checked=true;g("surl").value="https://contoh.com";
+    add(extra().includes("HKA_SERVER")&&extra().includes(g("stok").value),"klien server dan log disisipkan");
+    g("ssrv").checked=false;g("surl").value="";q("#stechg [data-t=nodejs]").click();q("#sdbg [data-t=mongodb]").click();
     add(errs.length===0,"tanpa error JS",errs.join("; "));
   }catch(e){add(false,"tes berhenti",e.message)}
   window.confirm=oc;window.removeEventListener("error",onE);
