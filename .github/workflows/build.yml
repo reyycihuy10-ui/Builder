@@ -17,7 +17,7 @@ jobs:
           gradle-version: '8.9'
       - name: Tulis source
         run: |
-          mkdir -p app/src/main/java/com/htmlapp/template app/src/main/assets app/src/main/res/drawable app/src/main/res/values app/src/main/res/values-v28
+          mkdir -p app/src/main/java/com/htmlapp/template app/src/main/assets app/src/main/res/drawable app/src/main/res/values app/src/main/res/values-v28 app/src/main/res/xml app/src/main/res/drawable-anydpi-v26
 
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -61,6 +61,7 @@ jobs:
           cat > app/src/main/res/values/colors.xml <<'EOF'
           <resources>
               <color name="hka_accent">#A1B2C3</color>
+              <color name="hka_icon_bg">#B7C8D9</color>
           </resources>
           EOF
 
@@ -94,6 +95,7 @@ jobs:
               <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+              <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
               <queries>
                   <intent>
                       <action android:name="android.intent.action.VIEW"/>
@@ -130,6 +132,21 @@ jobs:
                           <data android:mimeType="*/*"/>
                       </intent-filter>
                   </activity-alias>
+                  <activity-alias android:name="com.htmlapp.template.DeepAlias"
+                      android:targetActivity="com.htmlapp.template.MainActivity"
+                      android:exported="true"
+                      android:enabled="false">
+                      <intent-filter android:autoVerify="true">
+                          <action android:name="android.intent.action.VIEW"/>
+                          <category android:name="android.intent.category.DEFAULT"/>
+                          <category android:name="android.intent.category.BROWSABLE"/>
+                          <data android:scheme="https" android:host="hka.link.invalid"/>
+                      </intent-filter>
+                  </activity-alias>
+                  <provider android:name="androidx.core.content.FileProvider" android:authorities="com.htmlapp.template.fileprovider"
+                      android:exported="false" android:grantUriPermissions="true">
+                      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/hka_paths"/>
+                  </provider>
                   <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/notif"/>
                   <service android:name="com.htmlapp.template.BgService" android:exported="false" android:enabled="false"
                       android:foregroundServiceType="specialUse">
@@ -335,6 +352,12 @@ jobs:
               private androidx.swiperefreshlayout.widget.SwipeRefreshLayout swipe;
               private android.view.View splashV;
               private String hkaJs;
+              private String izinNama;
+              private Uri camUri;
+              private boolean camVideo;
+              private java.io.File apkFile;
+              private boolean apkMenunggu;
+              private volatile boolean dalamApp;
 
               @Override protected void onCreate(Bundle state) {
                   super.onCreate(state);
@@ -404,8 +427,8 @@ jobs:
                       android.widget.FrameLayout sp = new android.widget.FrameLayout(this);
                       sp.setBackgroundColor(bar);
                       android.widget.ImageView iv = new android.widget.ImageView(this);
-                      iv.setImageResource(R.drawable.icon);
-                      int d = (int) (96 * getResources().getDisplayMetrics().density);
+                      iv.setImageResource(R.drawable.icon_fg);
+                      int d = (int) (144 * getResources().getDisplayMetrics().density);
                       sp.addView(iv, new android.widget.FrameLayout.LayoutParams(d, d, android.view.Gravity.CENTER));
                       root.addView(sp, new android.widget.FrameLayout.LayoutParams(-1, -1));
                       splashV = sp;
@@ -446,6 +469,14 @@ jobs:
                               (int) System.currentTimeMillis(), i, android.app.PendingIntent.FLAG_IMMUTABLE);
                           getSystemService(android.app.AlarmManager.class).setAndAllowWhileIdle(
                               android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + detik * 1000L, pi);
+                          return true;
+                      }
+                      @JavascriptInterface public boolean izinCek(String n) { return MainActivity.this.izinOk(n); }
+                      @JavascriptInterface public void izinMinta(final String n) { runOnUiThread(() -> MainActivity.this.mintaIzin(n)); }
+                      @JavascriptInterface public boolean pasangUpdate(final String url) {
+                          if (!dalamApp || url == null || !url.matches("(?i)^https?://.{3,}")) return false;
+                          if (!MainActivity.this.deklarasi("android.permission.REQUEST_INSTALL_PACKAGES")) return false;
+                          new Thread(() -> MainActivity.this.unduhApk(url)).start();
                           return true;
                       }
                       @JavascriptInterface public void offline() { runOnUiThread(() -> MainActivity.this.tampilOffline()); }
@@ -493,6 +524,7 @@ jobs:
                       }
                       @Override public void onPageFinished(WebView v, String url) {
                           App.log("I", "webview", "selesai " + (url == null ? "" : url.split("\\?")[0]));
+                          dalamApp = url != null && url.startsWith("file:///android_asset/");
                           if (splashV != null) { splashV.setVisibility(8); splashV = null; }
                           if (swipe != null) swipe.setRefreshing(false);
                           if (url != null && url.startsWith("file:///android_asset/")) suntik();
@@ -566,6 +598,13 @@ jobs:
                       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                           if (pending != null) pending.onReceiveValue(null);
                           pending = cb;
+                          String[] acc = p.getAcceptTypes();
+                          if (p.isCaptureEnabled() && acc != null && acc.length > 0 && (acc[0].startsWith("image") || acc[0].startsWith("video"))
+                                                        && MainActivity.this.deklarasi("android.permission.CAMERA")) {
+                              camVideo = acc[0].startsWith("video");
+                              if (!ok("android.permission.CAMERA")) { requestPermissions(new String[]{"android.permission.CAMERA"}, 7); return true; }
+                              if (mulaiKamera()) return true;
+                          }
                           Intent i = p.createIntent();
                           if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                           try { startActivityForResult(i, 1); }
@@ -588,9 +627,147 @@ jobs:
               }
 
               @Override protected void onPause() { App.log("I", "app", "pause"); super.onPause(); }
-              @Override protected void onResume() { super.onResume(); App.log("I", "app", "resume"); }
+              @Override protected void onResume() { super.onResume(); App.log("I", "app", "resume"); if (apkMenunggu) pasangApk(); }
               @Override protected void onDestroy() { App.log("I", "app", "destroy"); super.onDestroy(); }
               private boolean ok(String p) { return checkSelfPermission(p) == 0; }
+
+              private boolean deklarasi(String p) {
+                  try {
+                      String[] all = getPackageManager().getPackageInfo(getPackageName(), 4096).requestedPermissions;
+                      if (all != null) for (String x : all) if (p.equals(x)) return true;
+                  } catch (Exception e) { App.log("W", "app", e); }
+                  return false;
+              }
+
+              // Daftar izin runtime untuk nama yang dipakai HTML; null jika nama tidak dikenal
+              private java.util.List<String> izinDaftar(String n) {
+                  java.util.List<String> r = new java.util.ArrayList<>();
+                  boolean baru = android.os.Build.VERSION.SDK_INT >= 33;
+                  if ("kamera".equals(n)) r.add("android.permission.CAMERA");
+                  else if ("mikrofon".equals(n)) r.add("android.permission.RECORD_AUDIO");
+                  else if ("lokasi".equals(n)) { r.add("android.permission.ACCESS_FINE_LOCATION"); r.add("android.permission.ACCESS_COARSE_LOCATION"); }
+                  else if ("notif".equals(n)) { if (baru) r.add("android.permission.POST_NOTIFICATIONS"); }
+                  else if ("galeri".equals(n)) {
+                      if (baru) { r.add("android.permission.READ_MEDIA_IMAGES"); r.add("android.permission.READ_MEDIA_VIDEO"); }
+                      else r.add("android.permission.READ_EXTERNAL_STORAGE");
+                  }
+                  else if ("musik".equals(n)) r.add(baru ? "android.permission.READ_MEDIA_AUDIO" : "android.permission.READ_EXTERNAL_STORAGE");
+                  else return null;
+                  return r;
+              }
+
+              private java.util.List<String> izinTerdaftar(String n) {
+                  java.util.List<String> l = izinDaftar(n), r = new java.util.ArrayList<>();
+                  if (l != null) for (String x : l) if (deklarasi(x)) r.add(x);
+                  return r;
+              }
+
+              private boolean izinOk(String n) {
+                  java.util.List<String> l = izinDaftar(n);
+                  if (l == null) return false;
+                  if (l.isEmpty()) return true;
+                  java.util.List<String> d = izinTerdaftar(n);
+                  if (d.isEmpty()) return false;
+                  if ("lokasi".equals(n)) { for (String x : d) if (ok(x)) return true; return false; }
+                  for (String x : d) if (!ok(x)) return false;
+                  return true;
+              }
+
+              private void kirimIzin(String n, boolean oke) {
+                  web.evaluateJavascript("window.dispatchEvent(new CustomEvent('appizin',{detail:{nama:" + org.json.JSONObject.quote(n) + ",ok:" + oke + "}}))", null);
+              }
+
+              private void mintaIzin(String n) {
+                  java.util.List<String> d = izinTerdaftar(n);
+                  if (izinDaftar(n) == null || d.isEmpty() || izinOk(n)) { kirimIzin(n, izinOk(n)); return; }
+                  if (izinNama != null) { kirimIzin(n, false); return; }
+                  izinNama = n;
+                  requestPermissions(d.toArray(new String[0]), 6);
+              }
+
+              private boolean mulaiKamera() {
+                  try {
+                      Intent i;
+                      if (camVideo) i = new Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
+                      else {
+                          java.io.File dir = new java.io.File(getCacheDir(), "cam");
+                          dir.mkdirs();
+                          camUri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", new java.io.File(dir, "foto-" + System.currentTimeMillis() + ".jpg"));
+                          i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, camUri);
+                          i.setClipData(ClipData.newRawUri("", camUri));
+                          i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      }
+                      startActivityForResult(i, 8);
+                      return true;
+                  } catch (Exception e) { App.log("W", "app", e); return false; }
+              }
+
+              private void kirimUnduh(String s, int p, String pesan) {
+                  final String js = "window.dispatchEvent(new CustomEvent('appunduh',{detail:{s:" + org.json.JSONObject.quote(s) + ",p:" + p + ",pesan:" + org.json.JSONObject.quote(pesan == null ? "" : pesan) + "}}))";
+                  runOnUiThread(() -> web.evaluateJavascript(js, null));
+              }
+
+              // Unduh APK update ke cache, cek package-nya sama dengan app ini, lalu buka pemasang sistem
+              private void unduhApk(String alamat) {
+                  java.net.HttpURLConnection c = null;
+                  try {
+                      java.io.File dir = new java.io.File(getCacheDir(), "upd");
+                      dir.mkdirs();
+                      java.io.File[] lama = dir.listFiles();
+                      if (lama != null) for (java.io.File x : lama) x.delete();
+                      java.io.File out = new java.io.File(dir, "update.apk");
+                      kirimUnduh("unduh", 0, "");
+                      c = (java.net.HttpURLConnection) new java.net.URL(alamat).openConnection();
+                      c.setConnectTimeout(15000);
+                      c.setReadTimeout(30000);
+                      int kode = c.getResponseCode();
+                      if (kode != 200) throw new java.io.IOException("server membalas HTTP " + kode);
+                      long total = c.getContentLengthLong();
+                      if (total > 314572800L) throw new java.io.IOException("file lebih dari 300 MB");
+                      long baca = 0;
+                      int terakhir = 0;
+                      try (java.io.InputStream in = c.getInputStream(); java.io.FileOutputStream o = new java.io.FileOutputStream(out)) {
+                          byte[] b = new byte[65536];
+                          int k;
+                          while ((k = in.read(b)) > 0) {
+                              o.write(b, 0, k);
+                              baca += k;
+                              if (baca > 314572800L) throw new java.io.IOException("file lebih dari 300 MB");
+                              int p = total > 0 ? (int) (baca * 100 / total) : 0;
+                              if (p >= terakhir + 5) { terakhir = p; kirimUnduh("unduh", p, ""); }
+                          }
+                      }
+                      android.content.pm.PackageInfo pi = getPackageManager().getPackageArchiveInfo(out.getAbsolutePath(), 0);
+                      if (pi == null) throw new java.io.IOException("bukan file APK yang valid");
+                      if (!getPackageName().equals(pi.packageName)) throw new java.io.IOException("package APK beda: " + pi.packageName);
+                      apkFile = out;
+                      kirimUnduh("siap", 100, "");
+                      runOnUiThread(() -> pasangApk());
+                  } catch (Exception e) {
+                      App.log("E", "update", e);
+                      kirimUnduh("gagal", 0, e.getMessage());
+                  } finally { if (c != null) c.disconnect(); }
+              }
+
+              private void pasangApk() {
+                  if (apkFile == null || !apkFile.exists()) { apkMenunggu = false; return; }
+                  try {
+                      if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                          if (apkMenunggu) { apkMenunggu = false; kirimUnduh("gagal", 0, "izin pasang dari app ini ditolak"); return; }
+                          apkMenunggu = true;
+                          Toast.makeText(this, "Izinkan app ini memasang update, lalu kembali", Toast.LENGTH_LONG).show();
+                          startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                          return;
+                      }
+                      apkMenunggu = false;
+                      Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+                      startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                  } catch (Exception e) {
+                      apkMenunggu = false;
+                      App.log("E", "update", e);
+                      kirimUnduh("gagal", 0, e.getMessage());
+                  }
+              }
 
               private String aset(String n) throws java.io.IOException {
                   try (java.io.InputStream in = getAssets().open(n)) {
@@ -672,6 +849,8 @@ jobs:
                       if (give.isEmpty()) media.deny(); else media.grant(give.toArray(new String[0]));
                       media = null;
                   }
+                  if (code == 6 && izinNama != null) { String n = izinNama; izinNama = null; kirimIzin(n, izinOk(n)); }
+                  if (code == 7 && pending != null && !(ok("android.permission.CAMERA") && mulaiKamera())) { pending.onReceiveValue(null); pending = null; }
                   if (code == 3 && geo != null) {
                       geo.invoke(geoOrigin, ok("android.permission.ACCESS_COARSE_LOCATION"), false);
                       geo = null;
@@ -685,6 +864,15 @@ jobs:
               }
 
               @Override protected void onActivityResult(int req, int res, Intent data) {
+                  if (req == 8 && pending != null) {
+                      Uri[] o = null;
+                      Uri u = res == RESULT_OK ? (camVideo ? (data == null ? null : data.getData()) : camUri) : null;
+                      if (u != null) o = new Uri[]{u};
+                      pending.onReceiveValue(o);
+                      pending = null;
+                      camUri = null;
+                      return;
+                  }
                   if (req != 1 || pending == null) return;
                   Uri[] out = WebChromeClient.FileChooserParams.parseResult(res, data);
                   if (res == RESULT_OK && data != null && data.getClipData() != null) {
@@ -792,6 +980,7 @@ jobs:
           echo 1 > app/src/main/assets/izin.txt
           echo 1 > app/src/main/assets/multi.txt
           echo 1 > app/src/main/assets/log.txt
+          echo 1 > app/src/main/assets/hka2.txt
 
           cat > app/src/main/assets/hka.js <<'EOF'
           (function () {
@@ -804,6 +993,15 @@ jobs:
             };
             navigator.canShare = function (d) { return !!d && !(d.files && d.files.length); };
             HKA.buka = function (u) { location.href = new URL(u, location.href).href; };
+            HKA.izin = function (n) {
+              return new Promise(function (ok) {
+                n = String(n);
+                if (HKA.izinCek(n)) return ok(true);
+                var f = function (e) { if (e.detail && e.detail.nama === n) { removeEventListener("appizin", f); ok(!!e.detail.ok); } };
+                addEventListener("appizin", f);
+                HKA.izinMinta(n);
+              });
+            };
             var buka = window.open;
             window.open = function (u) {
               if (u && /^(https?|mailto|tel):/i.test(new URL(u, location.href).href)) { HKA.buka(u); return null; }
@@ -821,6 +1019,21 @@ jobs:
           <p><a href="htmlapp://selesai">Tes link kembali (buka dari browser)</a></p>
           EOF
 
+          cat > app/src/main/res/xml/hka_paths.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+              <cache-path name="cache" path="."/>
+          </paths>
+          EOF
+
+          cat > app/src/main/res/drawable-anydpi-v26/icon.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/hka_icon_bg"/>
+              <foreground android:drawable="@drawable/icon_fg"/>
+          </adaptive-icon>
+          EOF
+
           python3 - <<'EOF'
           import zlib, struct
           def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
@@ -830,6 +1043,11 @@ jobs:
           raw = (b'\x00' + b'\xff\xff\xff\xff' * 96) * 96
           png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 96, 96, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
           open('app/src/main/res/drawable/notif.png', 'wb').write(png)
+          t = b'\x00' + b'\x00\x00\x00\x00' * 432
+          c = b'\x00' + b'\x00\x00\x00\x00' * 72 + b'\x1f\x6f\x5c\xff' * 288 + b'\x00\x00\x00\x00' * 72
+          raw = t * 72 + c * 288 + t * 72
+          png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 432, 432, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+          open('app/src/main/res/drawable/icon_fg.png', 'wb').write(png)
           EOF
       - name: Build
         run: gradle :app:assembleRelease --no-daemon
