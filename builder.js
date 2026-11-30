@@ -284,6 +284,10 @@ function brw(){
   if(all.length>1&&!template().some(f=>f.name==="assets/multi.txt"))throw Error("Template lama hanya bisa 1 browser. Build ulang dengan build.yml baru");
   return all.join(",");
 }
+var DSK;
+// Modul Desktop dimuat lazy (desktop.js, satu folder dengan builder.html)
+function deskLoad(){return DSK||(DSK=new Promise((ok,no)=>{const s=document.createElement("script");s.src="desktop.js";s.onload=ok;s.onerror=()=>{DSK=null;no(Error("desktop.js tidak ditemukan. Taruh satu folder dengan builder.html."))};document.head.append(s)}))}
+const deskRun=async()=>{try{await deskLoad();await hkaDesk.run()}catch(e){$("st").textContent="Desktop: "+e.message}};
 let BUILT=false,BCODE=0;
 function uiSync(){
   const o=$("os").value,p=$("brw").value;
@@ -291,10 +295,11 @@ function uiSync(){
   document.querySelectorAll(".osb").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===o));
   document.querySelectorAll(".brwb").forEach(b=>b.setAttribute("aria-pressed",p===b.dataset.p||!!b.dataset.p&&p.split(",").includes(b.dataset.p)));
   {const ps=picks();document.querySelectorAll(".brwb").forEach(b=>{const i=ps.indexOf(b.dataset.p);if(b.dataset.p&&i>=0)b.dataset.n=i+1;else delete b.dataset.n})}
-  $("go").textContent=(BUILT?"Update ":"Buat ")+(o==="ios"?"IPA":"APK");
+  $("go").textContent=(BUILT?"Update ":"Buat ")+(o==="ios"?"IPA":o==="desktop"?"Desktop":"APK");
+  if(o==="desktop")deskLoad().then(()=>hkaDesk.ui()).catch(e=>{$("st").textContent="Desktop: "+e.message});
 }
 function setOS(v){$("os").value=v;try{localStorage.setItem("hkaOS",v)}catch{}uiSync();support()}
-$("osbar").replaceChildren(...[["android","Android"],["ios","iOS"]].map(([v,t])=>{const b=btn(t,()=>setOS(v));b.className="osb";b.dataset.v=v;b.insertAdjacentHTML("afterbegin",ICON[v]);return b}));
+$("osbar").replaceChildren(...[["android","Android"],["ios","iOS"],["desktop","Desktop"]].map(([v,t])=>{const b=btn(t,()=>setOS(v));b.className="osb";b.dataset.v=v;b.insertAdjacentHTML("afterbegin",ICON[v]);return b}));
 $("brwgrid").replaceChildren(...BR.map(([p,t])=>{
   const b=btn(t,()=>{const set=new Set(picks());if(!p||p==="ask")$("brw").value=p;else{set.has(p)?set.delete(p):set.add(p);$("brw").value=[...set].join(",")}uiSync()});
   b.className="brwb";b.dataset.p=p;
@@ -376,7 +381,7 @@ $("html").addEventListener("change",async()=>{
   catch(e){$("fsz").textContent="Ditolak: "+e.message;$("html").value="";$("st").textContent="File ditolak: "+e.message}
 });
 $("f").onsubmit=async e=>{
-  e.preventDefault();HKAB=null;BL=[];liveReset();$("out").textContent="";await domOf($("icon").files[0]);
+  e.preventDefault();if($("os").value==="desktop")return deskRun();HKAB=null;BL=[];liveReset();$("out").textContent="";await domOf($("icon").files[0]);
   const pkg=$("pkg").value.trim(),sch=$("sch").value.trim(),name=$("name").value.trim();
   if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return $("st").textContent="Package ID salah. Contoh: com.saya.catatan (huruf kecil, minimal dua bagian).";
   if(!/^[a-z][a-z0-9+.-]*$/.test(sch)||/^(https?|file|mailto|tel)$/.test(sch))return $("st").textContent="Skema salah. Pakai huruf kecil, contoh: catatanku.";
@@ -581,7 +586,7 @@ $("clr").onclick=async()=>{
 };
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(dev);$("pst").textContent="ID disalin."}catch{$("pst").textContent="Tidak bisa menyalin. Tekan lama ID untuk menyalin."}};
 navigator.storage?.persist?.();
-try{$("os").value=localStorage.getItem("hkaOS")==="ios"?"ios":"android"}catch{}
+try{$("os").value=["ios","desktop"].includes(localStorage.getItem("hkaOS"))?localStorage.getItem("hkaOS"):"android"}catch{}
 uiSync();support();
 listProjects();
 try{const j=JSON.parse(localStorage.getItem("hkaJob")||"null");if(j){$("st").textContent="Build "+j.n+" terputus (app ditutup atau RAM habis). Pilih file lagi lalu tekan Buat APK. Untuk build besar: aktifkan Tetap jalan di latar belakang dan jangan kunci layar.";localStorage.removeItem("hkaJob")}}catch{}
