@@ -90,7 +90,7 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <form id="f" novalidate>
 <div id="osbar" role="group" aria-label="Platform tujuan"></div><input type="hidden" id="os" value="android">
 <section><h2>Aplikasi</h2>
-<label for="html">File HTML atau ZIP (berisi index.html)</label><input id="html" type="file" accept=".html,.htm,.zip,text/html,application/zip"><button type="button" id="xhtml" hidden>✕ Hapus file</button><small id="fsz">Maks 100 MB. Di atas 20 MB: RAM besar dan proses lama, jangan tutup app.</small>
+<label for="html">File HTML atau ZIP (berisi index.html)</label><input id="html" type="file" accept=".html,.htm,.zip,text/html,application/zip"><button type="button" id="xhtml" hidden>✕ Hapus file</button><small id="fsz">Maks 250 MB. Di atas 20 MB: RAM besar dan proses lama, jangan tutup app.</small>
 <details id="tplbox"><summary class="ic i-code">Belum punya file? Pakai template atau tulis kode HTML</summary>
 <label for="tpls">Template</label><select id="tpls"><option value="">Pilih template</option></select>
 <p><button type="button" id="tplgo">Pakai template</button></p>
@@ -198,7 +198,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const sha=async b=>new Uint8Array(await crypto.subtle.digest("SHA-256",b));
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 const crc=b=>{let c=-1;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(~c)>>>0};
-const MB=1048576,MAXIN=100*MB,QUOTA=300*MB,MAXAPK=110*MB,mb=n=>(n/MB).toFixed(1)+" MB",hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+const MB=1048576,MAXIN=250*MB,QUOTA=1024*MB,MAXAPK=260*MB,mb=n=>(n/MB).toFixed(1)+" MB",hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 const recSize=p=>["html","icon","gs","nicon","apk"].reduce((n,k)=>n+(p[k]?.size||0),0);
 const tick=()=>new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=()=>r();c.port2.postMessage(0)});
 const crcA=async b=>{let c=-1;for(let i=0;i<b.length;){const e=Math.min(b.length,i+4194304);for(;i<e;i++)c=CRC[(c^b[i])&255]^(c>>>8);await tick()}return(~c)>>>0};
@@ -404,7 +404,7 @@ async function vet(file){
   if(/\.zip$/i.test(file.name)){if(!(h[0]===0x50&&h[1]===0x4b&&h[2]===3&&h[3]===4))throw Error("bukan file ZIP yang valid")}
   else if(!((h[0]===255&&h[1]===254)||(h[0]===254&&h[1]===255))&&h.includes(0))throw Error("file HTML berisi data biner");
   try{const e=await navigator.storage?.estimate?.();if(e?.quota&&e.quota-e.usage<file.size*3)throw Error("penyimpanan browser sisa "+mb(e.quota-e.usage)+", butuh sekitar "+mb(file.size*3))}catch(x){if(/^penyimpanan browser/.test(x.message))throw x}
-  if(file.size>20*MB)w.push("file besar, butuh RAM sekitar "+mb(file.size*3));
+  if(file.size>20*MB){const dm=navigator.deviceMemory,n=file.size*5,t=file.size>200*MB?"BAHAYA: ":file.size>100*MB?"RISIKO TINGGI: ":"";w.push(t+"file "+mb(file.size)+", butuh RAM sekitar "+mb(n)+" saat build"+(file.size>100*MB?" (disarankan HP RAM 8 GB ke atas, penyimpanan kosong min "+mb(file.size*3)+")":"")+(dm&&dm*1024*.4<n?"; RAM terdeteksi "+dm+" GB, browser kemungkinan crash":"")+(file.size>100*MB?"; HTML tunggal sebesar ini sulit dibuka app, pakai ZIP dengan file terpisah":""))}
   return w;
 }
 function vetZip(items){
@@ -418,7 +418,7 @@ function vetZip(items){
     if(f.size>MB&&f.data.length&&f.size/f.data.length>200)throw Error("rasio kompresi mencurigakan (zip bomb): "+n.slice(0,60));
     tot+=f.size;
   }
-  if(tot>3*MAXIN)throw Error("isi ZIP setelah diekstrak "+mb(tot)+", terlalu besar");
+  if(tot>300*MB)throw Error("isi ZIP setelah diekstrak "+mb(tot)+", terlalu besar");
 }
 async function inflateCap(f,max){
   if(!f.method)return f.data;
@@ -586,7 +586,7 @@ $("f").onsubmit=async e=>{
     }
     try{localStorage.setItem("proj:"+src.name,JSON.stringify(Object.fromEntries(FIELDS.map(i=>[i,$(i).value]))))}catch{}
     const src=$("html").files[0];
-    const warns=await vet(src);bl("I","app","OS=Android nama="+$("name").value.trim()+" pkg="+$("pkg").value.trim()+" versi="+$("ver").value.trim()+" kode="+$("code").value);bl("I","app","tanda build "+hkaBuild().id+" (nama app di HP tetap asli, tanda hanya di nama file)");bl("I","app","fitur aktif: "+checks().filter(c=>c.checked).map(c=>c.id).join(", "));bl("I","template","Android template "+(template().length?"termuat":"TIDAK termuat"));bl("I","html","sumber "+src.name+" "+mb(src.size));
+    const warns=await vet(src);if(src.size>100*MB&&!confirm(warns.join("\n")+"\n\nLanjut build?"))throw Error("dibatalkan");bl("I","app","OS=Android nama="+$("name").value.trim()+" pkg="+$("pkg").value.trim()+" versi="+$("ver").value.trim()+" kode="+$("code").value);bl("I","app","tanda build "+hkaBuild().id+" (nama app di HP tetap asli, tanda hanya di nama file)");bl("I","app","fitur aktif: "+checks().filter(c=>c.checked).map(c=>c.id).join(", "));bl("I","template","Android template "+(template().length?"termuat":"TIDAK termuat"));bl("I","html","sumber "+src.name+" "+mb(src.size));
     step("Membaca file ("+mb(src.size)+")...",5);
     let page=await readInto(src,p=>step("Membaca file... "+Math.round(p*100)+"%",5+p*15));
     if(/\.zip$/i.test(src.name)){
@@ -1198,6 +1198,9 @@ const SRVJS=function(C){
   S.api=function(p,o){return req(p,o,(C.to||25)*1000)};
   S.log=function(lv,msg){if(!S.match)return Promise.resolve();return req("/log",{method:"POST",headers:{"Content-Type":"application/json","X-HKA-Token":C.t},body:JSON.stringify({lv:lv,msg:String(msg).slice(0,500)})},10000).catch(function(){})};
   S.logs=function(src,since){return req("/logs?src="+encodeURIComponent(src||"")+(since?"&since="+since:""),{headers:H},15000)};
+  S.dev=function(){var k="hka:dev",v="";try{v=w.localStorage.getItem(k)||"";if(!/^[0-9a-f]{32}$/.test(v)){v=Array.prototype.map.call(w.crypto.getRandomValues(new Uint8Array(16)),function(b){return("0"+b.toString(16)).slice(-2)}).join("");w.localStorage.setItem(k,v)}}catch(e){}return v};
+  S.load=function(){return req("/api/data",{headers:{"X-HKA-Token":C.t,"X-Device-Id":S.dev()}},15000)};
+  S.save=function(x){return req("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-HKA-Token":C.t,"X-Device-Id":S.dev()},body:JSON.stringify(x)},15000)};
   S.connect=function(){
     var n=0,max=4;
     function once(){n++;return req("/health",{},(C.to||25)*1000).then(function(j){
@@ -1249,7 +1252,7 @@ function state(){
   const has=!!$("html").files.length;$("xhtml").hidden=!has;$("xicon").hidden=!$("icon").files.length;
   document.querySelectorAll(".osb").forEach(b=>{b.disabled=has&&b.dataset.v!==$("os").value;b.title=b.disabled?"Tekan Proyek baru untuk ganti platform":""});
 }
-for(const [x,i] of [["xhtml","html"],["xicon","icon"]])$(x).onclick=()=>{$(i).value="";$(i).dispatchEvent(new Event("change"));if(i==="html")$("fsz").textContent="Maks 100 MB."};
+for(const [x,i] of [["xhtml","html"],["xicon","icon"]])$(x).onclick=()=>{$(i).value="";$(i).dispatchEvent(new Event("change"));if(i==="html")$("fsz").textContent="Maks 250 MB."};
 for(const i of ["html","icon"])$(i).addEventListener("change",()=>setTimeout(state));
 for(const [f,t] of [["fcss","xcss"],["fjs","xjs"]])$(f).onchange=async()=>{const x=$(f).files[0];if(x&&x.size<=5*MB){$(t).value+=($(t).value?"\n":"")+await x.text();$("st").textContent=x.name+" ditambahkan ("+Math.ceil(x.size/1024)+" KB) dan ikut masuk app."}else if(x)alert("File terlalu besar (maks 5 MB)");$(f).value=""};
 $("baru").onclick=()=>{if(confirm("Mulai proyek baru? Isian yang belum dibuat akan hilang. Proyek tersimpan tetap ada."))location.reload()};
