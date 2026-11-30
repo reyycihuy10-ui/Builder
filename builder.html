@@ -85,7 +85,7 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 .i-code{--i:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAM1BMVEVMaXH////////////////////////////////////////////////////////////////x7/yuAAAAEHRSTlMAz9/vnzBgQL+AcBAgr49QxehI2gAAAMVJREFUeNrtlNsSgyAMRCN3UCz//7VNuFSUOOWtfXBnHJn1EBaiAjz6W9nvypxKE1IAe5qSB/cZS5lv2nOgI1DR8qrFyHm8wBoo3YMLGvU5kJO1I2g1GQfoCoilBToWtiTwQjAlA+EKijaX1neUgUCsOlbE7YeYIwQDooAb+AHUNbuuWctmmIySODog9epAfzqebmKVOIbUvsywINPBO3B8KQq49nZq/TnJjeZyB6qLFVkw8vFHcGU5A3OkYb8ZN+r5kfxeb+umHWEApWKRAAAAAElFTkSuQmCC)}
 .i-pen{--i:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAM1BMVEVMaXH////////////////////////////////////////////////////////////////x7/yuAAAAEHRSTlMAQN+Az+8Qn2AwUHC/jyCv02qYRAAAAJtJREFUeNq9lEEOwzAIBHEdYztqFP7/2qS5td7Iox6y59EAEmD2YPZ4MTAidp9jNa6sxHeF+T7JyDdzxldu+2zxE0e+M1VivQygbLOHSBNgUSCrKytLbpzFF+ZzOgf0Ya4KrDTIQV+3/30muAVt4MmpJUzQJwo7XGntG3e13tzIBrkOOXvPD0mN0hiY2P+oiTykrU9f4Zqz2/M5AEfzIv2LsnE1AAAAAElFTkSuQmCC)}
 .osb:disabled{opacity:.4;cursor:not-allowed}button[hidden]{display:none}#xhtml,#xicon,#baru{margin-top:.5rem;min-height:44px}.brwb img{flex:none}
-</style></head><body><header><h1 id="title">Mythos Project</h1><p id="step"></p><button type="button" id="baru">Proyek baru</button><details id="setbox"><summary class="ic i-set">Setelan</summary><label for="theme">Tema</label><select id="theme"><option value="">Ikuti sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select><p>ID perangkat<small id="sid" style="overflow-wrap:anywhere"></small></p></details><p id="https" role="alert" hidden></p>
+</style></head><body><header><h1 id="title">Mythos Project</h1><p id="step"></p><button type="button" id="baru">Proyek baru</button><details id="setbox"><summary class="ic i-set">Setelan</summary><label for="theme">Tema</label><select id="theme"><option value="">Ikuti sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select><p>ID perangkat<small id="sdev" style="overflow-wrap:anywhere"></small></p></details><p id="https" role="alert" hidden></p>
 <nav aria-label="Langkah"><button type="button">1. Aplikasi</button><button type="button">2. Izin dan fitur</button><button type="button">3. Buat</button><button type="button">4. Proyek</button></nav></header><main>
 <form id="f" novalidate>
 <div id="osbar" role="group" aria-label="Platform tujuan"></div><input type="hidden" id="os" value="android">
@@ -198,7 +198,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const sha=async b=>new Uint8Array(await crypto.subtle.digest("SHA-256",b));
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 const crc=b=>{let c=-1;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(~c)>>>0};
-const MB=1048576,MAXIN=100*MB,QUOTA=300*MB,MAXAPK=100*MB,mb=n=>(n/MB).toFixed(1)+" MB",hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+const MB=1048576,MAXIN=100*MB,QUOTA=300*MB,MAXAPK=110*MB,mb=n=>(n/MB).toFixed(1)+" MB",hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 const recSize=p=>["html","icon","gs","nicon","apk"].reduce((n,k)=>n+(p[k]?.size||0),0);
 const tick=()=>new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=()=>r();c.port2.postMessage(0)});
 const crcA=async b=>{let c=-1;for(let i=0;i<b.length;){const e=Math.min(b.length,i+4194304);for(;i<e;i++)c=CRC[(c^b[i])&255]^(c>>>8);await tick()}return(~c)>>>0};
