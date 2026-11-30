@@ -339,7 +339,36 @@ jobs:
                       getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
                       getWindow().setStatusBarColor(bar);
                   }
-                  web = new WebView(this);
+                  web = new WebView(this) {
+                  @Override public android.view.ActionMode startActionMode(android.view.ActionMode.Callback cb, int type) {
+                      final org.json.JSONArray sel = cfg.optJSONArray("sel");
+                      if (sel == null || sel.length() == 0) return super.startActionMode(cb, type);
+                      return super.startActionMode(new android.view.ActionMode.Callback2() {
+                          @Override public boolean onCreateActionMode(android.view.ActionMode m, android.view.Menu menu) {
+                              boolean r = cb.onCreateActionMode(m, menu);
+                              for (int i = 0; i < sel.length(); i++) {
+                                  org.json.JSONObject it = sel.optJSONObject(i);
+                                  if (it != null) menu.add(0, 9100 + i, 100 + i, it.optString("l")).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER);
+                              }
+                              return r;
+                          }
+                          @Override public boolean onPrepareActionMode(android.view.ActionMode m, android.view.Menu menu) { return cb.onPrepareActionMode(m, menu); }
+                          @Override public boolean onActionItemClicked(android.view.ActionMode m, android.view.MenuItem item) {
+                              int id = item.getItemId();
+                              if (id >= 9100 && id < 9100 + sel.length()) {
+                                  MainActivity.this.aksiTeks(sel.optJSONObject(id - 9100).optString("a"), m);
+                                  return true;
+                              }
+                              return cb.onActionItemClicked(m, item);
+                          }
+                          @Override public void onDestroyActionMode(android.view.ActionMode m) { cb.onDestroyActionMode(m); }
+                          @Override public void onGetContentRect(android.view.ActionMode m, android.view.View v, android.graphics.Rect out) {
+                              if (cb instanceof android.view.ActionMode.Callback2) ((android.view.ActionMode.Callback2) cb).onGetContentRect(m, v, out);
+                              else super.onGetContentRect(m, v, out);
+                          }
+                      }, type);
+                  }
+              };
                   if (cfg.optInt("awake") == 1) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   if (cfg.optInt("audio") == 1) web.getSettings().setMediaPlaybackRequiresUserGesture(false);
                   if (android.os.Build.VERSION.SDK_INT >= 28) {
@@ -382,7 +411,8 @@ jobs:
                   s.setUseWideViewPort(true);
                   s.setLoadWithOverviewMode(true);
                   web.addJavascriptInterface(new Object() {
-                      @JavascriptInterface public boolean notif(String judul, String isi) {
+                      @JavascriptInterface public boolean selNative() { org.json.JSONArray z = cfg.optJSONArray("sel"); return z != null && z.length() > 0; }
+                  @JavascriptInterface public boolean notif(String judul, String isi) {
                           if (android.os.Build.VERSION.SDK_INT >= 33 && !ok("android.permission.POST_NOTIFICATIONS")) {
                               requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
                               return false;
@@ -559,6 +589,30 @@ jobs:
                       while ((k = in.read(b)) > 0) o.write(b, 0, k);
                       return o.toString("UTF-8");
                   }
+              }
+
+              private void aksiTeks(final String a, final android.view.ActionMode mode) {
+                  web.evaluateJavascript("(function(){return String(window.getSelection())})()", v -> {
+                      String t = "";
+                      try { t = new org.json.JSONArray("[" + v + "]").getString(0).trim(); } catch (Exception e) { App.log("W", "app", e); }
+                      mode.finish();
+                      if (t.isEmpty()) return;
+                      try {
+                          if ("salin".equals(a)) {
+                              ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("teks", t));
+                          } else if ("bagikan".equals(a)) {
+                              Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
+                              startActivity(Intent.createChooser(i, null));
+                          } else if ("cari".equals(a)) {
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(t))));
+                          } else if (a.startsWith("url:")) {
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(a.substring(4).replace("{teks}", Uri.encode(t)))));
+                          } else {
+                              String n = org.json.JSONObject.quote(a.startsWith("event:") ? a.substring(6) : a), x = org.json.JSONObject.quote(t);
+                              web.evaluateJavascript("document.dispatchEvent(new CustomEvent('hka:teks',{detail:{aksi:" + n + ",teks:" + x + "}}));if(typeof window.onHKATeks==='function')window.onHKATeks(" + n + "," + x + ")", null);
+                          }
+                      } catch (Exception e) { App.log("W", "app", e); }
+                  });
               }
 
               private void suntik() {
