@@ -81,6 +81,57 @@ P.querySelector("#trun").onclick=async function(){
     g("ssrv").checked=true;g("surl").value="https://contoh.com";
     add(extra().includes("HKA_SERVER")&&extra().includes(g("stok").value),"klien server dan log disisipkan");
     g("ssrv").checked=false;g("surl").value="";q("#stechg [data-t=nodejs]").click();q("#sdbg [data-t=mongodb]").click();
+    // fitur Android: keystore sendiri, ikon adaptif, App Links, update dalam app
+    {
+      const v2=template().some(f=>f.name==="assets/hka2.txt");
+      add(g("dl").disabled===!v2&&g("upi").disabled===!v2&&g("icm").disabled===!v2&&(v2||g("old5").textContent!==""),v2?"template baru: fitur Android baru aktif":"template lama: fitur baru nonaktif dengan pesan");
+      const k=await getKey(),pem=(l,b)=>"-----BEGIN "+l+"-----\n"+btoa(String.fromCharCode(...b))+"\n-----END "+l+"-----";
+      const pk=new Uint8Array(await crypto.subtle.exportKey("pkcs8",await crypto.subtle.importKey("jwk",k.jwk,ALG,true,["sign"])));
+      const o=await ownKey(pem("PRIVATE KEY",pk),pem("CERTIFICATE",new Uint8Array(k.cert)));
+      add(hex(new Uint8Array(o.pub))===hex(new Uint8Array(k.pub))&&o.cert.length===k.cert.length,"keystore sendiri: PEM dan sertifikat terbaca");
+      const gk=await crypto.subtle.generateKey(ALG,true,["sign","verify"]),bad=new Uint8Array(await crypto.subtle.exportKey("pkcs8",gk.privateKey));
+      let ke="";try{await ownKey(pem("PRIVATE KEY",bad),pem("CERTIFICATE",new Uint8Array(k.cert)))}catch(e){ke=e.message}
+      add(/tidak cocok/.test(ke),"keystore sendiri: kunci dan sertifikat beda ditolak",ke);
+      await keyUi();add(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(g("kfp").textContent),"sidik jari SHA-256 sertifikat tampil");
+      const cv=document.createElement("canvas");cv.width=cv.height=100;const cx=cv.getContext("2d");cx.fillStyle="#336699";cx.fillRect(0,0,100,100);cx.fillStyle="#fff";cx.fillRect(40,40,20,20);
+      const png=new File([await new Promise(r=>cv.toBlob(r,"image/png"))],"i.png",{type:"image/png"});
+      g("icm").value="auto";const ad=await adaptive(png);
+      const im=await createImageBitmap(new Blob([ad.fg])),c2=document.createElement("canvas");c2.width=c2.height=432;const x2=c2.getContext("2d");x2.drawImage(im,0,0);
+      add(im.width===432&&x2.getImageData(2,2,1,1).data[3]===0&&x2.getImageData(216,216,1,1).data[3]===255,"ikon adaptif: 432 px, tepi transparan, tengah solid");
+      add(ad.bg==="#336699","ikon adaptif: latar otomatis dari warna tepi",ad.bg);
+      g("icm").value="white";add((await adaptive(png)).bg==="#ffffff","ikon adaptif: latar putih");
+      g("icm").value="custom";g("icc").value="#102030";add((await adaptive(png)).bg==="#102030","ikon adaptif: latar pilihan sendiri");g("icm").value="auto";
+      const ar=new Uint8Array([1,0xd9,0xc8,0xb7,0xff,2]);
+      add(setColor(ar,[0xd9,0xc8,0xb7,0xff],"#112233")&&ar[1]===0x33&&ar[2]===0x22&&ar[3]===0x11&&!setColor(new Uint8Array(8),[0xd9,0xc8,0xb7,0xff],"#112233"),"warna latar ikon: tulis ke resources.arsc, tolak jika penanda hilang");
+      const mf=template().find(f=>f.name==="AndroidManifest.xml"),mc={data:await inflate(mf),crc:0};
+      let sbOk=false,sbBad="";try{setBool(mc,"activity-alias","enabled",true,"ShareAlias");sbOk=true}catch{}
+      try{setBool(mc,"activity-alias","enabled",true,"AliasTidakAda")}catch(e){sbBad=e.message}
+      add(sbOk&&/AliasTidakAda/.test(sbBad),"setBool: activity-alias dipilih menurut nama");
+      g("dl").checked=true;g("dld").value="https://Contoh.com/halaman?x=1";add(dlHost()==="contoh.com","App Links: domain dirapikan");
+      g("dld").value="bukan domain";let de="";try{dlHost()}catch(e){de=e.message}add(/Domain App Links salah/.test(de),"App Links: domain salah ditolak");
+      g("dld").value="contoh.com";g("dlgo").disabled=false;g("dlgo").click();await until(()=>!g("dlj").hidden,5000);
+      let aj=[];try{aj=JSON.parse(g("dlj").value)}catch{}
+      add(aj[0]?.target?.package_name===g("pkg").value.trim()&&/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(aj[0]?.target?.sha256_cert_fingerprints?.[0]||""),"assetlinks.json: package dan sidik jari");
+      g("dl").checked=false;g("dld").value="";g("dlj").hidden=true;
+      g("upu").value="https://contoh.com/versi.json";g("upi").checked=true;
+      add(featCfg().upd.inapp===1,"update dalam app: masuk konfigurasi");
+      // banner: tombol Unduh dan pasang memanggil HKA.pasangUpdate dan menampilkan progres
+      const oF=window.fetch,oH=window.HKA;let called="";
+      window.HKA={pasangUpdate:u=>{called=u;return true},buka(){}};
+      window.fetch=()=>Promise.resolve(new Response(JSON.stringify({code:99,versi:"9.9",url:"https://contoh.com/app.apk"})));
+      try{localStorage.removeItem("hkaUpdNo")}catch{}
+      HKA_FEAT({upd:{url:"https://contoh.com/versi.json",c:1,inapp:1}});
+      const bn=await until(()=>[...document.querySelectorAll("[role=alert] button")].some(b=>/Unduh dan pasang/.test(b.textContent)),6000);
+      const bb=[...document.querySelectorAll("[role=alert] button")].find(b=>/Unduh dan pasang/.test(b.textContent));
+      if(bb)bb.click();
+      window.dispatchEvent(new CustomEvent("appunduh",{detail:{s:"unduh",p:40,pesan:""}}));
+      const bt=bb?.parentNode?.querySelector("span")?.textContent||"";
+      window.dispatchEvent(new CustomEvent("appunduh",{detail:{s:"gagal",p:0,pesan:"package APK beda"}}));
+      const bt2=bb?.parentNode?.querySelector("span")?.textContent||"";
+      add(bn&&called==="https://contoh.com/app.apk"&&/40%/.test(bt)&&/package APK beda/.test(bt2)&&!bb.disabled,"banner update: unduh dan pasang, progres, pesan gagal",called+" | "+bt+" | "+bt2);
+      bb?.parentNode?.remove();window.fetch=oF;if(oH)window.HKA=oH;else delete window.HKA;
+      g("upi").checked=false;g("upu").value="";
+    }
     add(errs.length===0,"tanpa error JS",errs.join("; "));
   }catch(e){add(false,"tes berhenti",e.message)}
   window.confirm=oc;window.removeEventListener("error",onE);
