@@ -38,7 +38,7 @@ nav button:nth-child(3)::before{-webkit-mask:url(data:image/png;base64,iVBORw0KG
 nav button:nth-child(4)::before{-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAM1BMVEVMaXH////////////////////////////////////////////////////////////////x7/yuAAAAEHRSTlMAn88wQO9wv4Agj1AQYN+vJS2WqwAAAAlwSFlzAAADbgAAA24BEEuaYwAAAYVJREFUWIXdltuShCAMRAG5K5r//9otp0YgYritL7v9NKg53WFSKPv3ctJNt7is1igAUMaHZbzaAJbgWm49lTL+sHcGwH7YtdKS1FwAwKFdDQLK2KKl7Vt7Sfj0xOpFCQEwXMewzD48oHiILW8EBGwF8HFJzZyQnQSsBODcNr+mTl3gGHLdkzTgbOYIG4KoeOvahaUKOCVstu/pn4kXm4CzGX4FThvKRgBpz9KFh1BDAPMegI8AXFzz6iiSAHlbvwKoTxIJkHMA/QBw1booc+s3O1tGAD6uUz1T1cIc4NLMqAzQN0mGOY6WowCBBy4HeLKoIp8BOicJy2YAPVJ4SWeAzknCkm8CthkAelXOAPJ6Vr40mtoRoPNQy2XeBUxMkn0XEMYBAQEmJkm+C5iYJFzPluePGFKi/HS0fQfjR8oW5fi8bMhQH4u6K4TSRHlnCNK+L0TNvidEw74Vom1fD9FlT4fotadCDNg/hRizL0MM2+MQM/Z5iEn7K8S8/TfEb+z/ghhjP96Mi9fJrqKuAAAAAElFTkSuQmCC) center/contain no-repeat;mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAM1BMVEVMaXH////////////////////////////////////////////////////////////////x7/yuAAAAEHRSTlMAn88wQO9wv4Agj1AQYN+vJS2WqwAAAAlwSFlzAAADbgAAA24BEEuaYwAAAYVJREFUWIXdltuShCAMRAG5K5r//9otp0YgYritL7v9NKg53WFSKPv3ctJNt7is1igAUMaHZbzaAJbgWm49lTL+sHcGwH7YtdKS1FwAwKFdDQLK2KKl7Vt7Sfj0xOpFCQEwXMewzD48oHiILW8EBGwF8HFJzZyQnQSsBODcNr+mTl3gGHLdkzTgbOYIG4KoeOvahaUKOCVstu/pn4kXm4CzGX4FThvKRgBpz9KFh1BDAPMegI8AXFzz6iiSAHlbvwKoTxIJkHMA/QBw1booc+s3O1tGAD6uUz1T1cIc4NLMqAzQN0mGOY6WowCBBy4HeLKoIp8BOicJy2YAPVJ4SWeAzknCkm8CthkAelXOAPJ6Vr40mtoRoPNQy2XeBUxMkn0XEMYBAQEmJkm+C5iYJFzPluePGFKi/HS0fQfjR8oW5fi8bMhQH4u6K4TSRHlnCNK+L0TNvidEw74Vom1fD9FlT4fotadCDNg/hRizL0MM2+MQM/Z5iEn7K8S8/TfEb+z/ghhjP96Mi9fJrqKuAAAAAElFTkSuQmCC) center/contain no-repeat}
 progress{width:100%;accent-color:var(--ac)}
 #osbar,#brwgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4rem 0}
-.osb,.brwb{display:flex;align-items:center;gap:.6rem;width:auto;min-height:0;padding:.6rem .8rem;font:inherit;color:var(--fg);background:transparent;border:2px solid var(--ln);border-radius:14px;cursor:pointer;text-align:left}
+.osb,.brwb,.tgb{display:flex;align-items:center;gap:.6rem;width:auto;min-height:0;padding:.6rem .8rem;font:inherit;color:var(--fg);background:transparent;border:2px solid var(--ln);border-radius:14px;cursor:pointer;text-align:left}
 .osb{font-weight:600;font-size:1.05rem}
 .osb[aria-pressed=true],.brwb[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .brwb:disabled{opacity:.45;cursor:not-allowed}
@@ -64,7 +64,7 @@ body{background:var(--bg)}#next,#go,a.dl{background:var(--ac);color:var(--on)}
 .ll{display:flex;gap:.5rem;padding:.2rem .4rem;margin:2px 0;border-left:3px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere}.ll b{flex:none;min-width:2ch}.ll .lt,.ll .lc{flex:none;color:var(--mut)}.ll .lm{color:var(--fg)}
 #blive .ll{flex-wrap:wrap}#blive .lm{flex-basis:100%}
 #blive{max-height:16rem;overflow:auto;padding:.4rem .6rem;font:12px/1.45 monospace;background:var(--bar);border:1px solid var(--ln);border-radius:10px;margin:.4rem 0}
-.brwb{position:relative}.brwb[data-n]::after{content:attr(data-n);position:absolute;top:4px;right:6px;min-width:1.4em;padding:0 .3em;border-radius:6px;background:var(--fg);color:var(--bg);font:700 12px/1.5 system-ui,sans-serif;text-align:center}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.tgb[aria-checked=true]{background:var(--ln)}.tgb{font-weight:600}.brwb{position:relative}.brwb[data-n]::after{content:attr(data-n);position:absolute;top:4px;right:6px;min-width:1.4em;padding:0 .3em;border-radius:6px;background:var(--fg);color:var(--bg);font:700 12px/1.5 system-ui,sans-serif;text-align:center}
 #flist{padding:0;list-style:none;margin:.4rem 0}#flist li{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.2rem 0;border-bottom:1px solid var(--ln)}#flist span{overflow-wrap:anywhere;min-width:0}#flist button{width:auto;min-height:44px;flex:none}
 .LE{color:var(--le)}.LW{color:var(--lw)}.LI{color:var(--li)}.LOK{color:var(--lo)}.lempty{color:var(--mut);padding:1rem}
 
@@ -118,7 +118,7 @@ textarea{box-sizing:border-box;width:100%;min-height:7rem;padding:.7rem;border:1
 <label class="c"><input type="checkbox" id="onl" checked><span>App butuh internet<small>Tampilkan halaman offline dengan tombol Coba lagi. HTML juga bisa memanggil HKA.offline()</small></span></label>
 <label class="c"><input type="checkbox" id="bg" checked><span>Tetap jalan di latar belakang<small>Notifikasi tetap tampil, app tidak dimatikan sistem saat diminimalkan. Aktifkan di APK Mythos Project supaya build besar terus jalan</small></span></label>
 <h2 class="no-ios">Browser untuk link luar</h2><p class="no-ios">Link http(s) dan login Google dibuka di browser pilihan, bukan di dalam app. Daftar urut dari paling disarankan. Angka di pojok = urutan prioritas: yang kamu pilih pertama dicoba lebih dulu. "Bawaan sistem" di paling akhir untuk HP tanpa browser pilihan.</p><p id="old3" role="status"></p><div id="brwgrid"></div><input type="hidden" id="brw" value=""><label for="brwc">Browser lain: package ID, pisahkan koma (opsional)</label><input id="brwc" placeholder="com.android.chrome" autocapitalize="off"></div><details><summary class="ic i-code">Tambah file ke proyek (server.js, css, json) dan edit</summary><label for="eadd">Tambah file code (.js, .css, .env, .json, dll)</label><input id="eadd" type="file" multiple><label for="efile">File</label><select id="efile"></select><p><button type="button" id="eopen">Buka</button> <button type="button" id="esave">Simpan</button></p><ul id="flist" aria-label="File proyek"></ul><label for="etext">Isi file</label><textarea id="etext" spellcheck="false" autocapitalize="off"></textarea><p id="est" role="status">Belum ada file.</p></details>
-<details><summary class="ic i-code">Server hosting</summary><label for="spre">Preset</label><select id="spre"></select><p><a id="slink" class="dl" target="_blank" rel="noopener noreferrer" hidden></a></p><label for="surl">URL server atau API</label><input id="surl" type="url" placeholder="https://alamat-server-kamu"><label for="sport">Port (opsional)</label><input id="sport" type="number" min="1" max="65535"><label for="spath">Path API (opsional)</label><input id="spath" placeholder="/api/v1"><label for="sws">URL WebSocket (opsional)</label><input id="sws" type="url" placeholder="wss://alamat"><label for="stime">Batas waktu, detik (opsional)</label><input id="stime" type="number" min="1" max="600"><label for="sjson">Konfigurasi tambahan, JSON (opsional)</label><textarea id="sjson" placeholder='{"projectId":"..."}'></textarea><small>Jangan isi password atau kunci rahasia, bisa dibaca dari file app.</small><p><button type="button" id="ssave">Simpan sebagai preset</button></p><small>Alamat tersedia di app sebagai window.APP_SERVER dan konfigurasi sebagai window.APP_CONFIG. Code app kamu yang harus memakainya.</small></details>
+<details><summary class="ic i-code">Server hosting</summary><label for="spre">Preset</label><select id="spre"></select><p><a id="slink" class="dl" target="_blank" rel="noopener noreferrer" hidden></a></p><label for="surl">URL server atau API</label><input id="surl" type="url" placeholder="https://alamat-server-kamu"><label for="sport">Port (opsional)</label><input id="sport" type="number" min="1" max="65535"><label for="spath">Path API (opsional)</label><input id="spath" placeholder="/api/v1"><label for="sws">URL WebSocket (opsional)</label><input id="sws" type="url" placeholder="wss://alamat"><label for="stime">Batas waktu, detik (opsional)</label><input id="stime" type="number" min="1" max="600"><label for="sjson">Konfigurasi tambahan, JSON (opsional)</label><textarea id="sjson" placeholder='{"projectId":"..."}'></textarea><h3>Teknologi server</h3><small>Pilih runtime atau database server kamu. Opsional.</small><div id="stechg" class="tg" role="radiogroup" aria-label="Teknologi server"></div><input type="hidden" id="stech"><h3>Info server pribadi (opsional)</h3><small>Supaya akurat dan lancar. Disimpan di browser ini saja, tidak ikut ke app kecuali kotak di bawah dicentang.</small><label for="snm">Nama server</label><input id="snm" autocomplete="off"><label for="sid">ID server</label><input id="sid" autocomplete="off" autocapitalize="off"><label for="snode">Node</label><input id="snode" autocomplete="off" placeholder="FREE-EU-RO-33"><label for="simg">Image Docker</label><input id="simg" autocomplete="off" autocapitalize="off" placeholder="ghcr.io/.../yolks:nodejs_22"><label for="sram">RAM (MB)</label><input id="sram" type="number" min="0"><label for="sdisk">Disk (MB)</label><input id="sdisk" type="number" min="0"><label for="scpu">CPU (%)</label><input id="scpu" type="number" min="0"><label class="c"><input type="checkbox" id="sinc"><span>Sertakan info ini ke app<small>Jadi window.APP_CONFIG.info dan APP_CONFIG.tech, bisa dibaca dari file app. Alamat dan port diisi di URL server dan Port di atas</small></span></label><small>Jangan isi password atau kunci rahasia, bisa dibaca dari file app.</small><p><button type="button" id="ssave">Simpan sebagai preset</button></p><small>Alamat tersedia di app sebagai window.APP_SERVER dan konfigurasi sebagai window.APP_CONFIG. Code app kamu yang harus memakainya.</small></details>
 <details><summary class="ic i-set">Lanjutan</summary><label class="c"><input type="checkbox" id="xsel"><span>Nonaktifkan tekan lama dan pilih teks</span></label><label class="c"><input type="checkbox" id="xawake" checked><span>Layar tetap menyala<small>Jika WebView mendukung</small></span></label><label for="fcss">Tambah file CSS</label><input id="fcss" type="file" accept=".css"><label for="xcss">Sisipkan CSS</label><textarea id="xcss"></textarea><label for="fjs">Tambah file JavaScript (dijalankan di app)</label><input id="fjs" type="file" accept=".js"><label for="xjs">Sisipkan JavaScript</label><textarea id="xjs"></textarea></details>
 </section>
 <section><h2>Izin dan fitur</h2>
@@ -332,7 +332,7 @@ function show(i){
 tabs.forEach((t,k)=>t.onclick=()=>show(k));$("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);
 $("name").oninput=()=>$("title").textContent=$("name").value||"Mythos Project";
 show(0);support();
-const FIELDS=["name","pkg","sch","ver","code"],EXTRA=["ori","bar","acm","acc","smi","upu","upl","fs","os","brw","brwc","xcss","xjs","surl","sport","spath","sws","stime","sjson"];
+const FIELDS=["name","pkg","sch","ver","code"],EXTRA=["ori","bar","acm","acc","smi","upu","upl","fs","os","brw","brwc","xcss","xjs","surl","sport","spath","sws","stime","sjson","stech","snm","sid","snode","simg","sram","sdisk","scpu"];
 function setCode(f,code){
   if(!Number.isInteger(code)||code<1||code>2100000000)throw Error("Kode versi harus angka bulat mulai 1");
   const x=f.data.slice();
@@ -353,6 +353,7 @@ function setBool(f,el,attr,val){
 // Isi otomatis: pulihkan proyek lama (kode versi naik) atau buat package baru
 $("html").addEventListener("change",()=>{
   const file=$("html").files[0];if(!file)return;
+  if(BUILT&&$("pkg").value.trim()){$("code").value=Math.max(Number($("code").value)||1,BCODE+1);$("name").oninput();return}
   let old;try{old=JSON.parse(localStorage.getItem("proj:"+file.name))}catch{}
   if(old){for(const i of FIELDS)$(i).value=old[i];$("code").value=Number(old.code)+1}
   else{
@@ -457,7 +458,7 @@ function brw(){
   if(all.length>1&&!template().some(f=>f.name==="assets/multi.txt"))throw Error("Template lama hanya bisa 1 browser. Build ulang dengan build.yml baru");
   return all.join(",");
 }
-let BUILT=false;
+let BUILT=false,BCODE=0;
 function uiSync(){
   const o=$("os").value,p=$("brw").value;
   document.body.dataset.os=o;
@@ -538,7 +539,7 @@ async function buildIOS(){
     warns.forEach(w=>bl("W","warn",w));bl("OK","build","IPA "+file+" "+mb(ipa.size));$("out").append(btn("Lihat log build",()=>openLog(rowsFrom(BL),"Log build")));
     try{await saveProject()}catch(e){warns.push("proyek tidak tersimpan: "+e.message);bl("W","warn","proyek tidak tersimpan: "+e.message)}
     $("out").append(link(ipa,file,"Unduh "+file+" ("+mb(ipa.size)+")","application/octet-stream"));
-    BUILT=true;uiSync();
+    BUILT=true;BCODE=Number($("code").value)||BCODE;uiSync();
     $("st").textContent="Selesai. Pasang IPA dengan Sideloadly, AltStore, atau SideStore. Peringatan: dengan Apple ID gratis, app iOS kedaluwarsa 7 hari setelah dipasang (ditandatangani) dan maksimal 3 app aktif. Setelah itu app tidak bisa dibuka sampai dipasang ulang (refresh)."+(warns.length?" Peringatan: "+warns.join("; ")+".":"");
   }catch(err){bl("E","error",err.message);$("out").append(btn("Lihat log build",()=>openLog(rowsFrom(BL),"Log build gagal")));$("st").textContent="Gagal: "+(err.name==="RangeError"?"RAM HP tidak cukup untuk file sebesar ini.":err.message)}
   building=false;$("pg").hidden=true;$("go").disabled=false;
@@ -580,7 +581,7 @@ $("f").onsubmit=async e=>{
       setBool(m,"activity-alias","enabled",$("shr").checked);
       setBool(m,"application","usesCleartextTraffic",$("htp").checked);
       if($("bg").checked)setBool(m,"service","enabled",true);
-      await put("assets/hka.cfg",te.encode(JSON.stringify({splash:+$("spl").checked,refresh:+$("ptr").checked,exit:+$("bye").checked,online:+$("onl").checked,bg:+$("bg").checked,awake:+$("awake").checked,audio:+$("audio").checked,browser:brw(),full:Number($("fs").value),orient:$("ori").value,bar:barVal(),hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
+      await put("assets/hka.cfg",te.encode(JSON.stringify({splash:+$("spl").checked,refresh:+$("ptr").checked,exit:+$("bye").checked,online:+$("onl").checked,bg:+$("bg").checked,awake:+$("awake").checked,audio:+$("audio").checked,browser:brw(),sel:(()=>{try{return featCfg().sel||[]}catch{return[]}})(),full:Number($("fs").value),orient:$("ori").value,bar:barVal(),hka:hkaBuild().id,v:hkaBuild().v,n:hkaBuild().n})));
       if(!template().some(f=>f.name==="assets/log.txt"))warns.push("template lama tanpa log, build ulang dengan build.yml terbaru");
     }
     try{localStorage.setItem("proj:"+src.name,JSON.stringify(Object.fromEntries(FIELDS.map(i=>[i,$(i).value]))))}catch{}
@@ -618,7 +619,7 @@ $("f").onsubmit=async e=>{
     if(big){
       $("st").textContent="DIBLOKIR: APK "+mb(apk.size)+" melebihi jatah per APK "+mb(MAXAPK)+". APK besar lebih berisiko gagal dipasang dan memenuhi penyimpanan HP.";
       $("out").append(btn("Paksa tetap unduh",()=>{if(confirm("APK "+mb(apk.size)+" melebihi jatah "+mb(MAXAPK)+". Risiko gagal pasang dan penyimpanan HP penuh. Tetap unduh?"))dl()}));
-    }else{dl();BUILT=true;uiSync();$("st").textContent="Selesai, "+mb(apk.size)+" dalam "+Math.round((Date.now()-t0)/1000)+" dtk. SHA-256 APK: "+h2.slice(0,16)+"..."}
+    }else{dl();BUILT=true;BCODE=Number($("code").value)||BCODE;uiSync();$("st").textContent="Selesai, "+mb(apk.size)+" dalam "+Math.round((Date.now()-t0)/1000)+" dtk. SHA-256 APK: "+h2.slice(0,16)+"..."}
     if(warns.length)$("st").textContent+=" Peringatan: "+warns.join("; ")+".";
     try{if(!localStorage.getItem("hkaBak"))$("st").textContent+=" Kunci belum dicadangkan. Buka Langkah 4, lalu Ekspor."}catch{}
     warns.forEach(w=>bl("W","warn",w));bl("OK","build","APK "+file+" "+mb(apk.size)+" SHA-256 "+h2.slice(0,16));$("out").append(btn("Lihat log build",()=>openLog(rowsFrom(BL),"Log build")));
@@ -657,7 +658,7 @@ function openProject(p){
   for(const i of EXTRA)if(p[i])$(i).value=p[i];
   $("code").value=Number(p.code)+1;
   for(const c of checks())c.checked=p.on.includes(c.id);
-  setFile("html",p.html);setFile("icon",p.icon);setFile("gs",p.gs);setFile("nicon",p.nicon);$("name").oninput();BUILT=true;uiSync();refresh();domOf($("icon").files[0]).then(accUi);accUi();
+  setFile("html",p.html);setFile("icon",p.icon);setFile("gs",p.gs);setFile("nicon",p.nicon);$("name").oninput();BUILT=true;BCODE=Number(p.code)||0;techUi();uiSync();refresh();domOf($("icon").files[0]).then(accUi);accUi();
   $("out").textContent="";liveReset();$("st").textContent="Proyek dimuat. Tekan Update APK, atau ganti file di langkah 1.";show(0);
 }
 async function dlStored(p){
@@ -837,7 +838,7 @@ function HKA_FEAT(c){
     if(d.readyState==="complete")setTimeout(scan,300);else w.addEventListener("load",function(){setTimeout(scan,300)});
     setTimeout(scan,2500);
   }
-  if(c.sel&&c.sel.length){
+  if(c.sel&&c.sel.length&&!(w.HKA&&w.HKA.selNative&&w.HKA.selNative())){
     var bar=null,tm=0;
     var txt=function(){var s=w.getSelection&&w.getSelection();return s?String(s).trim():""};
     var hide=function(){if(bar){bar.remove();bar=null}};
@@ -1091,7 +1092,8 @@ function extra(){
   if($("xawake").checked)js+="(function(){function w(){navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}w();document.addEventListener('visibilitychange',w)})();";
   const cfg={path:$("spath").value.trim(),websocket:$("sws").value.trim(),timeout:+$("stime").value||undefined};
   if($("sjson").value.trim()){try{cfg.extra=JSON.parse($("sjson").value)}catch{throw Error("Konfigurasi tambahan bukan JSON yang valid")}}
-  if(cfg.path||cfg.websocket||cfg.timeout||cfg.extra)js+="window.APP_CONFIG="+JSON.stringify(cfg)+";";
+  cfg.tech=$("stech").value||undefined;if($("sinc").checked){const f={nama:"snm",id:"sid",node:"snode",image:"simg",ram:"sram",disk:"sdisk",cpu:"scpu"},o={};for(const k in f){const v=$(f[k]).value.trim();if(v)o[k]=v}if(Object.keys(o).length)cfg.info=o}
+  if(cfg.path||cfg.websocket||cfg.timeout||cfg.extra||cfg.tech||cfg.info)js+="window.APP_CONFIG="+JSON.stringify(cfg)+";";
   if($("xcss").value)bl("I","inject","CSS tambahan "+Math.ceil($("xcss").value.length/1024)+" KB");if($("xjs").value)bl("I","inject","JavaScript tambahan "+Math.ceil($("xjs").value.length/1024)+" KB (dijalankan di app)");
   if(cfg.path||cfg.websocket||cfg.timeout)bl("I","server","path="+(cfg.path||"-")+" ws="+(cfg.websocket||"-")+" timeout="+(cfg.timeout||"-"));
   const fc=featCfg();if(Object.keys(fc).length){js+="("+HKA_FEAT.toString()+")("+JSON.stringify(fc)+");";bl("I","fitur","aktif: "+Object.keys(fc).join(", "))}
@@ -1145,6 +1147,12 @@ $("setbox").ontoggle=()=>$("sid").textContent=$("dev").textContent;
 let mine=[];try{mine=JSON.parse(store("hkaSrv")||"[]")}catch{}
 function servers(){$("spre").replaceChildren(new Option("Pilih preset",""),new Option("Suga","https://suga.app"),new Option("Wispbyte","https://wispbyte.com"),new Option("Railway","https://railway.com"),new Option("Render","https://render.com"),new Option("Vercel","https://vercel.com"),new Option("Netlify","https://netlify.com"),new Option("Cloudflare","https://cloudflare.com"),new Option("Fly.io","https://fly.io"),new Option("Koyeb","https://koyeb.com"),new Option("Supabase (database)","https://supabase.com"),new Option("Firebase (database)","https://firebase.google.com"),new Option("Appwrite (backend)","https://appwrite.io"),new Option("PocketBase (backend)","https://pocketbase.io"),new Option("Hugging Face (AI)","https://huggingface.co"),new Option("OpenRouter (AI)","https://openrouter.ai"),...mine.map(x=>new Option(x,x)))}
 servers();
+const TECH=[["nodejs","Node.js","#3c873a","JS"],["python","Python","#3776ab","Py"],["bun","Bun","#db2777","Bn"],["rust","Rust","#b7410e","Rs"],["lua","Lua","#000080","Lua"],["java","Java","#e76f00","Jv"],["csharp","C#","#68217a","C#"],["mongodb","MongoDB","#13aa52","Mg"],["mariadb","MariaDB","#a0522d","Ma"],["redis","Redis","#d82c20","Rd"],["postgresql","PostgreSQL","#336791","Pg"]],SRVF=["snm","sid","snode","simg","sram","sdisk","scpu"];
+function techUi(){const v=$("stech").value;for(const b of $("stechg").children)b.setAttribute("aria-checked",String(b.dataset.t===v))}
+function srvSave(){try{localStorage.setItem("hka:srv",JSON.stringify(Object.fromEntries(["stech",...SRVF].map(i=>[i,$(i).value]))))}catch{}}
+for(const[k,n,c,t]of TECH){const b=document.createElement("button");b.type="button";b.className="tgb";b.dataset.t=k;b.setAttribute("role","radio");b.innerHTML='<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="'+c+'"/><text x="16" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="'+(t.length>2?11:14)+'" fill="#fff">'+t+'</text></svg><span></span>';b.lastChild.textContent=n;b.onclick=()=>{$("stech").value=$("stech").value===k?"":k;techUi();srvSave()};$("stechg").append(b)}
+try{const s=JSON.parse(localStorage.getItem("hka:srv"));if(s)for(const i of["stech",...SRVF])if(s[i])$(i).value=s[i]}catch{}
+techUi();for(const i of SRVF)$(i).addEventListener("input",srvSave);
 $("spre").onchange=()=>{const v=$("spre").value;if(mine.includes(v))$("surl").value=v;else if(v){$("slink").href=v;$("slink").textContent="Buka "+v.slice(8)+" untuk ambil alamat server";$("slink").hidden=false}};
 $("ssave").onclick=()=>{const v=$("surl").value.trim();if(/^https?:\/\/\S+$/.test(v)&&!mine.includes(v)){mine.push(v);store("hkaSrv",JSON.stringify(mine));servers()}};
 const openOld=openProject;openProject=p=>{for(const i of ["xcss","xjs","surl","sport","spath","sws","stime","sjson"])$(i).value="";openOld(p);preview();refresh();state()};
