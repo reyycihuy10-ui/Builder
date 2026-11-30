@@ -203,6 +203,19 @@ async function iconPng(file){
   const g=c.getContext("2d");g.beginPath();g.roundRect(0,0,192,192,Number($("shape").value));g.clip();g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
   return new Uint8Array(await(await new Promise(r=>c.toBlob(r,"image/png"))).arrayBuffer());
 }
+const APKT="application/vnd.android.package-archive";
+// Pasang update langsung lewat app (izin "Instal aplikasi tidak dikenal" diminta native). Tanpa jembatan HKA: unduh biasa.
+function pasang(apk,el){
+  let ok=false;
+  try{ok=!!window.HKA.pasangUpdate(URL.createObjectURL(apk))}catch{}
+  el.textContent=ok?"Menyiapkan pemasangan. Jika diminta, izinkan \"Instal aplikasi tidak dikenal\" untuk app ini, lalu tekan Pasang update lagi. Layar pasang tidak muncul? Pakai Unduh APK.":"Pasang langsung gagal. Pakai Unduh APK."
+}
+function offer(apk,file){
+  const out=$("out");
+  if(!window.HKA?.pasangUpdate){out.append(link(apk,file,"Unduh "+file,APKT));return}
+  const d=btn("Unduh APK (sekali)",()=>{if(d.disabled)return;link(apk,file,"",APKT).click();d.disabled=true;d.textContent="APK sudah diunduh"});
+  out.append(btn("Pasang update",()=>pasang(apk,$("st"))),d);
+}
 function link(bytes,name,text,type){
   const a=document.createElement("a");a.className="dl";a.download=name;a.textContent=text;
   a.href=URL.createObjectURL(new Blob([bytes],{type}));return a;
@@ -450,7 +463,7 @@ $("f").onsubmit=async e=>{
     if(big){
       $("st").textContent="DIBLOKIR: APK "+mb(apk.size)+" melebihi jatah per APK "+mb(MAXAPK)+". APK besar lebih berisiko gagal dipasang dan memenuhi penyimpanan HP.";
       $("out").append(btn("Paksa tetap unduh",()=>{if(confirm("APK "+mb(apk.size)+" melebihi jatah "+mb(MAXAPK)+". Risiko gagal pasang dan penyimpanan HP penuh. Tetap unduh?"))dl()}));
-    }else{dl();BUILT=true;BCODE=Number($("code").value)||BCODE;uiSync();$("st").textContent="Selesai, "+mb(apk.size)+" dalam "+Math.round((Date.now()-t0)/1000)+" dtk. SHA-256 APK: "+h2.slice(0,16)+"..."}
+    }else{offer(apk,file);BUILT=true;BCODE=Number($("code").value)||BCODE;uiSync();$("st").textContent="Selesai, "+mb(apk.size)+" dalam "+Math.round((Date.now()-t0)/1000)+" dtk. SHA-256 APK: "+h2.slice(0,16)+"..."}
     if(warns.length)$("st").textContent+=" Peringatan: "+warns.join("; ")+".";
     try{if(!localStorage.getItem("hkaBak"))$("st").textContent+=" Kunci belum dicadangkan. Buka Langkah 4, lalu Ekspor."}catch{}
     warns.forEach(w=>bl("W","warn",w));bl("OK","build","APK "+file+" "+mb(apk.size)+" SHA-256 "+h2.slice(0,16));$("out").append(btn("Lihat log build",()=>openLog(rowsFrom(BL),"Log build")));
@@ -492,10 +505,11 @@ function openProject(p){
   setFile("html",p.html);setFile("icon",p.icon);setFile("gs",p.gs);setFile("nicon",p.nicon);$("name").oninput();BUILT=true;BCODE=Number(p.code)||0;techUi();srvCfgUi();iconUi();uiSync();refresh();domOf($("icon").files[0]).then(accUi);accUi();
   $("out").textContent="";liveReset();$("st").textContent="Proyek dimuat. Tekan Update APK, atau ganti file di langkah 1.";show(0);
 }
-async function dlStored(p){
+async function dlStored(p,inst){
   try{
     $("pst").textContent="Memverifikasi APK tersimpan...";
     if(hex(await sha(await p.apk.arrayBuffer()))!==p.apkHash)return $("pst").textContent="APK tersimpan rusak (hash beda). Hapus proyek lalu buat ulang.";
+    if(inst&&window.HKA?.pasangUpdate)return pasang(p.apk,$("pst"));
     link(p.apk,(p.name.replace(/[^\w-]+/g,"_")||"app")+(p.tag?"_"+p.tag:"")+".apk","","application/vnd.android.package-archive").click();
     $("pst").textContent="Hash cocok. APK diunduh.";
   }catch(e){$("pst").textContent="Gagal: "+e.message}
@@ -582,7 +596,7 @@ function card(p){
   const d=document.createElement("small");d.textContent="Dibuat "+new Date(p.at).toLocaleDateString("id-ID");m.append(d);
   const menu=document.createElement("details"),sm=document.createElement("summary");menu.className="menu";sm.textContent="⋮";sm.setAttribute("aria-label","Menu "+p.name);
   const item=(t,i,f)=>{const b=btn(t,f);b.className="ic i-"+i;return b},put=async r=>{await db("readwrite",x=>x.put(r));listProjects()};
-  menu.append(sm,item("Buka","code",()=>openProject(p)),...(p.apk?[item("Unduh APK","code",()=>dlStored(p))]:[]),...(p.blog?.length?[item("Log","code",()=>openLog(rowsFrom(p.blog),"Log "+p.name+(p.tag?" "+p.tag:"")))]:[]),
+  menu.append(sm,item("Buka","code",()=>openProject(p)),...(p.apk&&window.HKA?.pasangUpdate?[item("Pasang APK","code",()=>dlStored(p,true))]:[]),...(p.apk?[item("Unduh APK","code",()=>dlStored(p))]:[]),...(p.blog?.length?[item("Log","code",()=>openLog(rowsFrom(p.blog),"Log "+p.name+(p.tag?" "+p.tag:"")))]:[]),
     item("Ganti nama","pen",()=>{const v=prompt("Nama baru",p.name)?.trim();if(v)put({...p,name:v.slice(0,50)})}),
     item("Duplikat","code",()=>{let id=p.pkg+".salinan"+Date.now()%100000;const r={...p,pkg:id,name:p.name+" salinan",at:Date.now()};delete r.apk;delete r.apkHash;put(r)}),
     item("Hapus","del_",async()=>{if(confirm("Hapus proyek "+p.name+"?")){await db("readwrite",x=>x.delete(p.pkg));listProjects()}}));
@@ -1104,7 +1118,7 @@ const SRVJS=function(C){
   var w=window,d=document,S=w.HKA_SERVER={ready:false,match:false,info:null,error:"",url:C.u},H={"X-HKA-Token":C.t},banner=null,uiOn=false;
   function dom(f){d.readyState==="loading"?d.addEventListener("DOMContentLoaded",f):f()}
   function req(p,o,ms){var ac=new AbortController(),id=setTimeout(function(){ac.abort()},ms);o=o||{};o.signal=ac.signal;return w.fetch(C.u+p,o).then(function(r){clearTimeout(id);return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.error||"HTTP "+r.status);return j})},function(e){clearTimeout(id);throw e})}
-  function say(t){if(!t){if(banner){banner.remove();banner=null}return}dom(function(){if(!banner){banner=d.createElement("div");banner.setAttribute("role","status");banner.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483645;padding:10px 12px;border-radius:10px;background:#222;color:#fff;font:600 14px system-ui,sans-serif;text-align:center";d.body.appendChild(banner)}banner.textContent=t})}
+  function say(t){if(!t){if(banner){banner.remove();banner=null}return}dom(function(){if(!banner){banner=d.createElement("div");banner.setAttribute("role","status");banner.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px);box-sizing:border-box;z-index:2147483645;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75);text-shadow:0 0 2px rgba(0,0,0,.8);opacity:.7;font:500 11px/1.3 system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none";d.body.appendChild(banner)}banner.textContent="HKA | "+t})}
   function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
   function fire(){try{d.dispatchEvent(new CustomEvent("hka:server",{detail:S}))}catch(e){}}
   S.api=function(p,o){return req(p,o,(C.to||25)*1000)};
@@ -1122,7 +1136,7 @@ const SRVJS=function(C){
       fire();if(S.match)ui();return j;
     },function(e){
       if(n>=max){S.error="Server tidak merespons";say(S.error+". Coba lagi nanti.");setTimeout(function(){say("")},6000);fire();throw e}
-      say("Server sedang bangun, menunggu... ("+n+"/"+max+")");return wait(2000*n).then(once);
+      say("Server sedang merespon");return wait(2000*n).then(once);
     })}
     return once();
   };
